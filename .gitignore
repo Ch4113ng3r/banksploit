@@ -37,3 +37,7 @@ Info.txt
 
 # Offensive tooling & wordlists — not for the public repo
 tools/
+CyberSecurityCareers.html
+ImpactOfCodingDecisions.html
+InputValidation.html
+OutputEncoding.html
