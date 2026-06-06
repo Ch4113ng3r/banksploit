@@ -1,0 +1,39 @@
+# Local environment — never commit real secrets
+.env
+
+# Dependencies / build artifacts
+/vendor/
+node_modules/
+
+# MySQL data (if ever bind-mounted)
+/data/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# Local teaching / instructor material — not for the public repo
+# (case must match exactly — GitHub's filesystem is case-sensitive)
+REPRODUCTION.html
+REPRODUCTION.md
+SessionContent-Flow.txt
+SpotTheVuln.html
+TEACHING_JOURNEY_AUTH.html
+TEACHING_JOURNEY_AUTH.md
+TeachingGuide.html
+XSS-Stored-Demo.txt
+ShiftLeftSecurity.html
+
+# Personal scratch notes & lab answer keys — never publish
+Flow.txt
+Info.txt
+
+# Claude Code local machine state (keep shared .claude/settings.json)
+.claude/settings.local.json
+.claude/*.lock
+
+# Offensive tooling & wordlists — not for the public repo
+tools/

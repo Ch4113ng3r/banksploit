@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cyber Kill Chain — How Attackers Operate</title>
+<style>
+  :root{ --ink:#1a1320; --muted:#6b5b66; --line:#f0e3e3; --bg:#f6eef0; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .slide{width:1180px;max-width:100%;aspect-ratio:16/9;background:#fff;border-radius:18px;position:relative;overflow:hidden;
+         box-shadow:0 24px 70px rgba(40,12,20,.20);padding:40px 46px;display:flex;flex-direction:column}
+  .slide::before{content:"";position:absolute;top:0;right:0;width:180px;height:74px;background:linear-gradient(135deg,#f59e0b,#7f1d1d);border-bottom-left-radius:60px;opacity:.92}
+  .slide::after{content:"";position:absolute;bottom:-50px;left:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(220,38,38,.16),transparent 70%)}
+  .head{position:relative;z-index:2}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b91c1c}
+  .kicker .bar{width:26px;height:4px;border-radius:3px;background:linear-gradient(90deg,#f59e0b,#7f1d1d)}
+  h1{margin:8px 0 2px;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:14.5px;margin:0}
+  /* phase row (7 cards + chevrons via flex) */
+  .row{display:flex;align-items:stretch;gap:6px;margin-top:auto;margin-bottom:4px;position:relative;z-index:2}
+  .card{flex:1 1 0;min-width:0;position:relative;background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 12px 14px;
+        box-shadow:0 8px 20px rgba(40,12,20,.06);overflow:hidden;--a:#dc2626}
+  .card .top{height:5px;position:absolute;top:0;left:0;right:0;background:var(--a)}
+  .badge{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;background:var(--a);box-shadow:0 6px 13px rgba(2,8,23,.16)}
+  .ico{font-size:19px;margin:11px 0 5px;display:block}
+  .pname{font-size:13.5px;font-weight:800;margin:0 0 5px;letter-spacing:-.2px;line-height:1.15}
+  .desc{font-size:11.4px;line-height:1.42;color:var(--muted);margin:0}
+  .lead{color:var(--a)}
+  .chev{flex:0 0 auto;align-self:center;font-size:18px;color:#e3b9bf;font-weight:900}
+  /* bottom contrast callout */
+  .callout{display:flex;align-items:center;gap:10px;margin-top:12px;position:relative;z-index:2;
+           background:linear-gradient(90deg,#fff5f5,#fdeaea);border:1px solid #f4d2d2;border-radius:12px;padding:9px 14px}
+  .callout .dot{width:9px;height:9px;border-radius:50%;background:#dc2626;flex:none}
+  .callout b{color:#b91c1c}
+  .callout span{font-size:12.3px;color:#7a4a4a}
+  @media (max-width:760px){
+    .slide{aspect-ratio:auto;padding:24px}
+    .row{flex-wrap:wrap;gap:10px}
+    .card{flex:1 1 45%}
+    .chev{display:none}
+    h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="head">
+      <span class="kicker"><span class="bar"></span> Threat Model</span>
+      <h1>The Cyber Kill Chain</h1>
+      <p class="sub">How real attackers operate — the seven stages of an intrusion (understood by defenders to break the chain).</p>
+    </div>
+
+    <div class="row">
+      <div class="card" style="--a:#f59e0b">
+        <div class="top"></div><div class="badge">1</div>
+        <span class="ico">🔍</span>
+        <p class="pname">Reconnaissance</p>
+        <p class="desc">Research the target — harvest emails, domains, staff and exposed technology.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#f97316">
+        <div class="top"></div><div class="badge">2</div>
+        <span class="ico">🧰</span>
+        <p class="pname">Weaponization</p>
+        <p class="desc">Pair an exploit with a payload — e.g. malware embedded in a document.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#ef4444">
+        <div class="top"></div><div class="badge">3</div>
+        <span class="ico">✉️</span>
+        <p class="pname">Delivery</p>
+        <p class="desc">Send the weapon — phishing email, malicious link, or infected USB.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#dc2626">
+        <div class="top"></div><div class="badge">4</div>
+        <span class="ico">💥</span>
+        <p class="pname">Exploitation</p>
+        <p class="desc">The payload triggers a vulnerability to run the attacker's code.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#b91c1c">
+        <div class="top"></div><div class="badge">5</div>
+        <span class="ico">🦠</span>
+        <p class="pname">Installation</p>
+        <p class="desc">Drop malware or a backdoor to gain a persistent foothold.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#991b1b">
+        <div class="top"></div><div class="badge">6</div>
+        <span class="ico">📡</span>
+        <p class="pname">Command &amp; Control</p>
+        <p class="desc">Open a covert channel to remotely control the compromised host.</p>
+      </div>
+      <span class="chev">›</span>
+
+      <div class="card" style="--a:#7f1d1d">
+        <div class="top"></div><div class="badge">7</div>
+        <span class="ico">🎯</span>
+        <p class="pname">Actions on Objectives</p>
+        <p class="desc">Steal or encrypt data, move laterally, and cause damage.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="dot"></span>
+      <span><b>The opposite of ethical hacking:</b> no authorization · stays hidden · keeps access · for profit or damage — and <b>covers its tracks</b> instead of reporting.</span>
+    </div>
+  </div>
+</body>
+</html>

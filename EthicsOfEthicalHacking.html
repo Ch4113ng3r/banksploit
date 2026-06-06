@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethics of Ethical Hacking — Authorization, Scope &amp; Consequences</title>
+<style>
+  :root{
+    --bg:#eef2f8; --surface:#ffffff; --surface2:#f8fafc; --text:#0f172a; --muted:#516074;
+    --border:#e2e8f0; --code-bg:#0b1226; --code-fg:#e6edf7;
+    --ok:#16a34a; --warn:#b45309; --bad:#dc2626; --info:#2563eb; --accent:#4f46e5; --accent2:#0891b2;
+    --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+  }
+  html[data-theme="dark"]{
+    --bg:#0b1020; --surface:#141c30; --surface2:#0f1626; --text:#e7ecf5; --muted:#9fadc7;
+    --border:#26314d; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa; --accent:#818cf8; --accent2:#22d3ee;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;transition:background .2s,color .2s}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px 90px}
+  a{color:var(--info)}
+  h2{font-size:25px;margin:52px 0 8px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--border);padding-bottom:8px}
+  h3{font-size:18px;margin:24px 0 6px}
+  p{margin:10px 0}
+  code{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:.9em;background:color-mix(in srgb,var(--text) 9%,transparent);padding:1px 6px;border-radius:5px}
+  header.hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 45%,#0e7490 100%);color:#eef2ff;padding:46px 0 38px}
+  header.hero .wrap{padding-bottom:0}
+  header.hero h1{font-size:33px;margin:0 0 8px;letter-spacing:-.5px}
+  header.hero p{color:#dbe4ff;max-width:780px}
+  .chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+  .toggle{position:fixed;top:14px;right:16px;z-index:50;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer}
+  html[data-theme="dark"] .toggle{background:var(--surface);border-color:var(--border);color:var(--text)}
+  .grid{display:grid;gap:16px;margin:18px 0}
+  .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .card h3{margin-top:0;display:flex;align-items:center;gap:8px}
+  .card .lead{color:var(--muted);font-size:14.5px}
+  .note{border-radius:10px;padding:13px 16px;margin:16px 0;font-size:14.6px;border:1px solid}
+  .note.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+  .note.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+  .note.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 42%,transparent)}
+  .note.info{background:color-mix(in srgb,var(--info) 12%,transparent);border-color:color-mix(in srgb,var(--info) 40%,transparent)}
+  .banner{background:linear-gradient(135deg,#7f1d1d,#312e81);color:#fff;border-radius:14px;padding:20px 24px;margin:22px 0}
+  .banner b{color:#fde68a}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--surface2);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  ol,ul{margin:8px 0}
+  li{margin:5px 0}
+  .check{list-style:none;padding-left:0} .check li{padding:6px 0 6px 30px;position:relative}
+  .check li:before{content:"✔";position:absolute;left:0;color:var(--ok);font-weight:800}
+  .xlist{list-style:none;padding-left:0} .xlist li{padding:6px 0 6px 30px;position:relative}
+  .xlist li:before{content:"✘";position:absolute;left:0;color:var(--bad);font-weight:800}
+  .stepflow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+  @media(max-width:820px){.stepflow{grid-template-columns:1fr}}
+  .phase{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .phase .tag{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:6px;color:#fff;display:inline-block;margin-bottom:8px}
+  .toc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 22px;margin:26px 0;box-shadow:var(--shadow)}
+  .toc a{text-decoration:none} .toc ol{margin:6px 0 0;padding-left:20px;columns:2}
+  @media(max-width:820px){.toc ol{columns:1}}
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+  .pillnum{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;align-items:center;justify-content:center;font-size:14px;margin-right:6px}
+  @media print{body{background:#fff;color:#000} .toggle{display:none} .card,.phase,table,.note{box-shadow:none}}
+</style>
+</head>
+<body>
+<button class="toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>⚖️ Ethics of Ethical Hacking</h1>
+    <p>The difference between a penetration tester and a criminal is not skill — it is
+    <b>permission</b>. This guide covers the duties of an authorized tester, what a Statement
+    of Work must contain, and what happens, legally and professionally, when those rules are
+    ignored. Companion document: <code>SOW_BankSploit_Authorized_Pentest.docx</code>.</p>
+    <div class="chips">
+      <span class="chip">Authorization first</span>
+      <span class="chip">Scope &amp; RoE</span>
+      <span class="chip">Code of conduct</span>
+      <span class="chip">Statement of Work</span>
+      <span class="chip">Legal consequences</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toc">
+    <b>On this page</b>
+    <ol>
+      <li><a href="#rule">The one rule that defines the field</a></li>
+      <li><a href="#code">A tester's code of ethics</a></li>
+      <li><a href="#lifecycle">Before, during &amp; after an engagement</a></li>
+      <li><a href="#sow">What a Statement of Work must contain</a></li>
+      <li><a href="#authz">Authorization done right</a></li>
+      <li><a href="#dos">Do's and Don'ts</a></li>
+      <li><a href="#consequences">Consequences of not following the rules</a></li>
+      <li><a href="#cases">Real cases worth knowing</a></li>
+      <li><a href="#standards">Standards &amp; references</a></li>
+    </ol>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2 id="rule">1. The one rule that defines the field</h2>
+  <div class="banner">
+    The same action — logging in with someone else's account, reading a database, brute-forcing
+    a code — is a <b>paid professional service</b> with written authorization, and a <b>crime</b>
+    without it. The technique is identical. <b>Authorization is the only thing that changes.</b>
+  </div>
+  <p>"Ethical hacking" is not a style of attack; it is attacking <i>with permission, within
+  agreed limits, to help the owner</i>. Every other principle in this guide flows from that
+  single idea. If you cannot point to a signed document that says you are allowed to do what you
+  are about to do, to <i>this exact system</i>, <i>right now</i> — stop.</p>
+
+  <!-- ====================================================== -->
+  <h2 id="code">2. A tester's code of ethics</h2>
+  <div class="grid g3">
+    <div class="card"><h3><span class="pillnum">1</span>Authorization</h3><p class="lead">Test only what you have explicit, written permission to test — granted by someone with the authority to grant it.</p></div>
+    <div class="card"><h3><span class="pillnum">2</span>Stay in scope</h3><p class="lead">Touch only the assets, methods, and timeframe agreed. The scope is a fence, not a suggestion.</p></div>
+    <div class="card"><h3><span class="pillnum">3</span>Do no harm</h3><p class="lead">Use the least-intrusive proof. Never destroy data, degrade availability, or leave a system weaker than you found it.</p></div>
+    <div class="card"><h3><span class="pillnum">4</span>Confidentiality</h3><p class="lead">Findings, methods, and any data seen are the client's secrets. Protect, encrypt, and never disclose them.</p></div>
+    <div class="card"><h3><span class="pillnum">5</span>Integrity &amp; honesty</h3><p class="lead">Report accurately — no exaggeration, no fabrication, no hiding a mistake you made.</p></div>
+    <div class="card"><h3><span class="pillnum">6</span>Respect privacy</h3><p class="lead">Access the minimum data needed to prove a finding. Stop the moment you reach real personal data.</p></div>
+    <div class="card"><h3><span class="pillnum">7</span>Responsible disclosure</h3><p class="lead">Report weaknesses to the owner first and give them reasonable time to fix before any disclosure.</p></div>
+    <div class="card"><h3><span class="pillnum">8</span>Competence</h3><p class="lead">Only take on work you are qualified for; understand the impact of your tools before you run them.</p></div>
+    <div class="card"><h3><span class="pillnum">9</span>Obey the law</h3><p class="lead">Authorization does not override the law. Know the statutes that apply to where you and the target are.</p></div>
+  </div>
+  <p class="note info">These mirror the published codes of conduct that certified testers must sign —
+  EC-Council (CEH), Offensive Security (OSCP), and (ISC)² among them. Breaking them can cost you
+  the certification, not just the contract.</p>
+
+  <!-- ====================================================== -->
+  <h2 id="lifecycle">3. Before, during &amp; after an engagement</h2>
+  <div class="stepflow">
+    <div class="phase">
+      <span class="tag" style="background:var(--info)">Before — authorise &amp; plan</span>
+      <ul>
+        <li>Signed <b>SOW / authorization letter</b> in hand <i>before any traffic is sent</i>.</li>
+        <li>Confirm the signer actually <b>owns or controls</b> the target.</li>
+        <li>Agree <b>scope, out-of-scope, rules of engagement</b>, and testing window.</li>
+        <li>Sign an <b>NDA</b>; exchange test accounts over a secure channel.</li>
+        <li>Record <b>emergency contacts</b> and a stop-work procedure.</li>
+        <li>Allow-list your <b>source IPs</b> with the client.</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="tag" style="background:var(--warn)">During — test responsibly</span>
+      <ul>
+        <li>Stay strictly <b>inside scope</b> and the agreed window.</li>
+        <li>Prefer the <b>least-intrusive</b> proof of concept.</li>
+        <li><b>Log everything</b> you do, with timestamps, for accountability.</li>
+        <li><b>Stop and call</b> if you cause instability, find a real breach, or reach real personal data.</li>
+        <li>Report <b>critical findings immediately</b> — don't wait for the report.</li>
+        <li>Don't exfiltrate bulk data or plant anything persistent.</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="tag" style="background:var(--ok)">After — report &amp; clean up</span>
+      <ul>
+        <li>Deliver a clear, <b>prioritised report</b> with evidence and remediation.</li>
+        <li>Share deliverables <b>encrypted</b>, only with the agreed recipients.</li>
+        <li><b>Remove</b> test artefacts, accounts, and any uploaded files.</li>
+        <li><b>Retest</b> fixes; confirm the client's risk is reduced.</li>
+        <li><b>Destroy</b> engagement data per the agreed retention period.</li>
+        <li>Practice <b>responsible disclosure</b> if third parties are involved.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2 id="sow">4. What a Statement of Work must contain</h2>
+  <p>The SOW (sometimes split into an SOW plus a separate Rules-of-Engagement and authorization
+  letter) is the document that turns "hacking" into "an authorized assessment." A complete one
+  includes:</p>
+  <div class="grid g2">
+    <div class="card" style="border-top-color:var(--info)">
+      <h3>The contractual core</h3>
+      <ul class="check">
+        <li><b>Parties</b> &amp; named points of contact (incl. 24×7 emergency)</li>
+        <li><b>Purpose / objectives</b> of the assessment</li>
+        <li><b>Scope</b> — exact in-scope assets (URLs, IPs, apps, environments)</li>
+        <li><b>Out-of-scope</b> — explicitly listed exclusions</li>
+        <li><b>Methodology &amp; standards</b> (OWASP WSTG, PTES, NIST 800-115)</li>
+        <li><b>Deliverables</b> &amp; acceptance criteria</li>
+        <li><b>Schedule, milestones, commercial terms</b></li>
+        <li><b>Change-management</b> process (scope changes in writing)</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:var(--bad)">
+      <h3>The safety &amp; legal core</h3>
+      <ul class="check">
+        <li><b>Explicit written authorization</b> statement</li>
+        <li><b>Rules of Engagement</b> — permitted/prohibited actions</li>
+        <li><b>Testing window</b>, permitted hours, blackout periods</li>
+        <li><b>Tester source IPs</b> &amp; identifying markers</li>
+        <li><b>Test credentials</b> &amp; "synthetic data only" statement</li>
+        <li><b>Prohibitions</b> — no DoS, no destructive acts, no bulk exfiltration</li>
+        <li><b>Incident / stop-work</b> &amp; emergency procedures</li>
+        <li><b>Confidentiality / NDA</b>, applicable law &amp; jurisdiction, liability</li>
+        <li><b>Data handling, retention &amp; destruction</b></li>
+        <li><b>Signatures</b> of both parties (signer with authority)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note ok">The companion file <code>SOW_BankSploit_Authorized_Pentest.docx</code> is a
+  filled-in example of every item above, built around the BankSploit lab.</p>
+
+  <!-- ====================================================== -->
+  <h2 id="authz">5. Authorization done right</h2>
+  <table>
+    <tr><th>Question</th><th>Why it matters</th></tr>
+    <tr><td>Is it <b>in writing</b>?</td><td>Verbal "go ahead" is not defensible in court or to a regulator. Get a signature.</td></tr>
+    <tr><td>Does the signer have <b>authority</b> over the asset?</td><td>A manager can't authorise a test of a system their department doesn't own. Confirm ownership.</td></tr>
+    <tr><td>Is the <b>asset specific</b>?</td><td>"Our systems" is dangerously vague. Name exact URLs, IPs, and environments. Cloud/hosted assets may need the provider's permission too.</td></tr>
+    <tr><td>Is the <b>time-box</b> defined?</td><td>Authorization expires. Testing a day before or after the window is unauthorised.</td></tr>
+    <tr><td>Are the <b>methods</b> bounded?</td><td>Permission to test web apps is not permission to phish staff or run a DoS.</td></tr>
+    <tr><td>Can it be <b>withdrawn</b>?</td><td>The client must be able to stop the engagement immediately, in writing.</td></tr>
+  </table>
+  <p class="note warn">A signed document from the wrong person, or one that doesn't actually name
+  the system you touched, offers little protection. Specificity is what makes authorization real.</p>
+
+  <!-- ====================================================== -->
+  <h2 id="dos">6. Do's and Don'ts</h2>
+  <div class="grid g2">
+    <div class="card" style="border-top-color:var(--ok)">
+      <h3>✅ Do</h3>
+      <ul class="check">
+        <li>Get signed authorization before the first packet.</li>
+        <li>Keep a timestamped log of every action you take.</li>
+        <li>Use the least-intrusive proof that demonstrates the issue.</li>
+        <li>Report critical findings to the client at once.</li>
+        <li>Encrypt evidence and deliverables; limit who can see them.</li>
+        <li>Stay inside scope, even when an easy out-of-scope win appears.</li>
+        <li>Destroy engagement data when the retention period ends.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:var(--bad)">
+      <h3>⛔ Don't</h3>
+      <ul class="xlist">
+        <li>"Just check" a system that isn't in scope.</li>
+        <li>Run a DoS or destructive test to "see what happens".</li>
+        <li>Download or keep real customer data as a trophy.</li>
+        <li>Sit on a critical finding until the final report.</li>
+        <li>Test on weak/verbal permission, or after the window closes.</li>
+        <li>Disclose findings publicly before the owner has fixed them.</li>
+        <li>Leave backdoors, test accounts, or uploaded files behind.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2 id="consequences">7. Consequences of not following the rules</h2>
+  <p>Skipping authorization or stepping outside scope is not a paperwork slip — it carries real,
+  stacking consequences:</p>
+  <div class="grid g2">
+    <div class="card" style="border-top-color:var(--bad)">
+      <h3>⚖️ Legal / criminal</h3>
+      <ul>
+        <li><b>India — IT Act, 2000:</b> §43 (civil liability / damages for unauthorised access),
+            §66 (criminal — up to <b>3 years</b> imprisonment and/or fine up to ₹5,00,000).</li>
+        <li><b>USA — CFAA (18 U.S.C. §1030):</b> unauthorised access; penalties up to several years'
+            imprisonment, escalating with intent and damage.</li>
+        <li><b>UK — Computer Misuse Act 1990:</b> unauthorised access (s.1) up to 2 years; acts
+            impairing systems can reach <b>10+ years</b>.</li>
+        <li>Arrest, prosecution, and a criminal record — even if no real damage was done.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:var(--warn)">
+      <h3>💼 Professional</h3>
+      <ul>
+        <li>Revocation of certifications (CEH / OSCP / CISSP code-of-ethics violations).</li>
+        <li>Termination, and being unhireable in the industry.</li>
+        <li>Loss of clearances and reputation that took years to build.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:var(--info)">
+      <h3>💰 Financial &amp; civil</h3>
+      <ul>
+        <li>Lawsuits and damages from the asset owner or affected users.</li>
+        <li>Regulatory fines (e.g. data-protection penalties under DPDP / GDPR).</li>
+        <li>Breach of contract / indemnity claims against you or your firm.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top-color:var(--bad)">
+      <h3>🏢 Operational harm</h3>
+      <ul>
+        <li>An out-of-scope or careless test can cause a real outage or data loss.</li>
+        <li>Mishandled findings can themselves become the breach.</li>
+        <li>Eroded trust ends the client relationship and damages the whole profession.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note bad"><b>Key point for students:</b> the law generally cares about
+  <b>authorization and intent</b>, not whether you "meant well" or "caused no harm." Good
+  intentions are not a legal defence for unauthorised access.</p>
+
+  <!-- ====================================================== -->
+  <h2 id="cases">8. Real cases worth knowing</h2>
+  <table>
+    <tr><th>Case</th><th>What happened</th><th>The lesson</th></tr>
+    <tr>
+      <td><b>Coalfire / Dallas County, Iowa (2019)</b></td>
+      <td>Two professional pentesters were arrested mid-engagement while physically testing a
+          courthouse. They had a signed contract — but the authority that signed it was disputed
+          for that specific building. They spent a night in jail; charges were later dropped.</td>
+      <td>Authorization must be <b>specific</b> and come from someone with authority over the
+          <i>exact</i> asset. Ambiguity is dangerous even with paperwork.</td>
+    </tr>
+    <tr>
+      <td><b>"weev" — AT&amp;T / iPad data (2010–2014)</b></td>
+      <td>A researcher harvested ~114,000 email addresses from a public AT&amp;T endpoint and shared
+          them with media. He was convicted under the CFAA (later vacated on a venue technicality).</td>
+      <td>"It was publicly reachable" is <b>not</b> the same as "I was authorised." Accessing data
+          you weren't permitted to can still be prosecuted.</td>
+    </tr>
+    <tr>
+      <td><b>Bug-bounty out-of-scope reports</b></td>
+      <td>Researchers who stray outside a program's stated scope have faced legal threats instead of
+          rewards — even on platforms that invite testing.</td>
+      <td>A bounty invitation is scoped authorization. The <b>scope and safe-harbour terms</b> are
+          the rules; outside them you are unauthorised.</td>
+    </tr>
+  </table>
+
+  <!-- ====================================================== -->
+  <h2 id="standards">9. Standards &amp; references</h2>
+  <ul>
+    <li><b>OWASP Web Security Testing Guide (WSTG)</b> — how to test web apps methodically.</li>
+    <li><b>OWASP Top 10 / API Security Top 10 / ASVS</b> — common risks and verifiable controls.</li>
+    <li><b>PTES</b> (Penetration Testing Execution Standard) — the engagement lifecycle, including pre-engagement authorization.</li>
+    <li><b>NIST SP 800-115</b> — technical guide to security testing and assessment.</li>
+    <li><b>OSSTMM</b> — open-source security testing methodology.</li>
+    <li><b>Certification codes of ethics</b> — EC-Council, Offensive Security, (ISC)².</li>
+    <li><b>Applicable law</b> — IT Act 2000 (India), CFAA (USA), Computer Misuse Act 1990 (UK), DPDP Act 2023 / GDPR for personal data.</li>
+  </ul>
+
+  <footer>
+    Ethics of Ethical Hacking — a teaching aid for authorized, lawful security testing only.
+    Companion: <code>SOW_BankSploit_Authorized_Pentest.docx</code>. Legal references are summaries,
+    not legal advice; consult qualified counsel for any real engagement.
+  </footer>
+</div>
+
+<script>
+function toggleTheme(){
+  var h=document.documentElement,d=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('themeBtn').textContent=d?'🌙 Dark':'☀️ Light';
+  try{localStorage.setItem('ethics_theme',d?'light':'dark')}catch(e){}
+}
+(function(){try{if(localStorage.getItem('ethics_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeBtn').textContent='☀️ Light';}}catch(e){}})();
+</script>
+</body>
+</html>

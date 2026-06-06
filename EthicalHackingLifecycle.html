@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethical Hacking Lifecycle</title>
+<style>
+  :root{
+    --ink:#0f1b2d; --muted:#5b6b86; --line:#e6ecf4; --bg:#eef3f9;
+    --c1:#06b6d4; --c1b:#0891b2;   /* recon  - cyan  */
+    --c2:#3b82f6; --c2b:#2563eb;   /* vuln   - blue  */
+    --c3:#6366f1; --c3b:#4f46e5;   /* exploit- indigo*/
+    --c4:#0ea5a3; --c4b:#0d8f8d;   /* report - teal  */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  /* 16:9 slide canvas */
+  .slide{width:1100px;max-width:100%;aspect-ratio:16/9;background:#fff;border-radius:18px;position:relative;overflow:hidden;
+         box-shadow:0 24px 70px rgba(15,27,45,.18);padding:44px 52px;display:flex;flex-direction:column}
+  /* decorative corner accents */
+  .slide::before{content:"";position:absolute;top:0;right:0;width:170px;height:74px;background:linear-gradient(135deg,var(--c1),var(--c3));border-bottom-left-radius:60px;opacity:.9}
+  .slide::after{content:"";position:absolute;bottom:-40px;left:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(59,130,246,.16),transparent 70%)}
+  .head{position:relative;z-index:2}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c2b)}
+  .kicker .bar{width:26px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c3))}
+  h1{margin:8px 0 2px;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  /* phase row */
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:auto;margin-bottom:6px;position:relative;z-index:2}
+  .card{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px 18px;
+        box-shadow:0 8px 22px rgba(15,27,45,.06);overflow:hidden}
+  .card .top{height:5px;position:absolute;top:0;left:0;right:0}
+  .badge{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 6px 14px rgba(2,8,23,.18)}
+  .ico{font-size:22px;margin:14px 0 6px;display:block}
+  .pname{font-size:16.5px;font-weight:800;margin:0 0 2px;letter-spacing:-.2px}
+  .lead{font-size:13px;font-weight:700;margin:0 0 6px}
+  .desc{font-size:12.3px;line-height:1.5;color:var(--muted);margin:0}
+  /* per-phase colours */
+  .p1 .top{background:linear-gradient(90deg,var(--c1),var(--c1b))} .p1 .badge{background:linear-gradient(135deg,var(--c1),var(--c1b))} .p1 .lead{color:var(--c1b)}
+  .p2 .top{background:linear-gradient(90deg,var(--c2),var(--c2b))} .p2 .badge{background:linear-gradient(135deg,var(--c2),var(--c2b))} .p2 .lead{color:var(--c2b)}
+  .p3 .top{background:linear-gradient(90deg,var(--c3),var(--c3b))} .p3 .badge{background:linear-gradient(135deg,var(--c3),var(--c3b))} .p3 .lead{color:var(--c3b)}
+  .p4 .top{background:linear-gradient(90deg,var(--c4),var(--c4b))} .p4 .badge{background:linear-gradient(135deg,var(--c4),var(--c4b))} .p4 .lead{color:var(--c4b)}
+  /* connector chevrons between cards */
+  .row .chev{position:absolute;top:50%;transform:translateY(-50%);font-size:20px;color:#c4d0e0;font-weight:900;z-index:3}
+  .chev.c1{left:calc(25% - 9px)} .chev.c2{left:calc(50% - 9px)} .chev.c3{left:calc(75% - 9px)}
+  /* loop-back ribbon */
+  .loop{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;color:var(--muted);font-size:12px;font-weight:700;position:relative;z-index:2}
+  .loop .ln{height:1px;flex:1;background:repeating-linear-gradient(90deg,#cdd8e8 0 8px,transparent 8px 14px)}
+  .loop .tag{display:inline-flex;align-items:center;gap:6px;background:#f1f6fc;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--c2b)}
+  @media (max-width:720px){
+    .slide{aspect-ratio:auto;padding:26px}
+    .row{grid-template-columns:1fr;gap:12px}
+    .row .chev{display:none}
+    h1{font-size:28px}
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="head">
+      <span class="kicker"><span class="bar"></span> Methodology</span>
+      <h1>Ethical Hacking Lifecycle</h1>
+      <p class="sub">Four authorized phases — from understanding a system to securing it.</p>
+    </div>
+
+    <div class="row">
+      <!-- connectors -->
+      <span class="chev c1">›</span><span class="chev c2">›</span><span class="chev c3">›</span>
+
+      <div class="card p1">
+        <div class="top"></div>
+        <div class="badge">01</div>
+        <span class="ico">🔍</span>
+        <p class="pname">Reconnaissance</p>
+        <p class="lead">Know the target</p>
+        <p class="desc">Gather public and technical information about the in-scope systems, services, and people to map the attack surface — before any active testing begins.</p>
+      </div>
+
+      <div class="card p2">
+        <div class="top"></div>
+        <div class="badge">02</div>
+        <span class="ico">🧪</span>
+        <p class="pname">Vulnerability Identification</p>
+        <p class="lead">Find the weak points</p>
+        <p class="desc">Systematically probe the mapped surface, manually and with tooling, to detect and confirm misconfigurations and exploitable flaws.</p>
+      </div>
+
+      <div class="card p3">
+        <div class="top"></div>
+        <div class="badge">03</div>
+        <span class="ico">💥</span>
+        <p class="pname">Exploitation</p>
+        <p class="lead">Prove the impact</p>
+        <p class="desc">Safely exploit confirmed weaknesses to show real-world consequences and escalate access — using the least-intrusive proof, never causing damage.</p>
+      </div>
+
+      <div class="card p4">
+        <div class="top"></div>
+        <div class="badge">04</div>
+        <span class="ico">📝</span>
+        <p class="pname">Reporting &amp; Remediation</p>
+        <p class="lead">Turn findings into fixes</p>
+        <p class="desc">Document each issue with a risk rating, evidence, and clear remediation; brief stakeholders and retest once fixes are applied.</p>
+      </div>
+    </div>
+
+    <div class="loop">
+      <span class="ln"></span>
+      <span class="tag">🔄 Iterative &amp; continuous — findings feed the next assessment</span>
+      <span class="ln"></span>
+    </div>
+  </div>
+</body>
+</html>

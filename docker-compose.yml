@@ -1,0 +1,73 @@
+services:
+  app:
+    build: .
+    container_name: banksploit-app
+    restart: unless-stopped
+    ports:
+      - "${APP_HTTP_PORT:-80}:80"
+      - "${APP_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./src:/var/www/html
+      - ./uploads:/var/www/html/uploads
+      - ./sql:/var/www/sql:ro
+    environment:
+      - APP_SCHEME=${APP_SCHEME:-https}
+      - APP_HOST=${APP_HOST:-localhost}
+      - APP_PORT=${APP_PORT:-443}
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=banksploit
+      - DB_USER=banksploit
+      - DB_PASS=banksploit_pass
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - JWT_SECRET=insecure_jwt_secret_for_training
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - banksploit-net
+
+  db:
+    image: mysql:8.0
+    container_name: banksploit-db
+    restart: unless-stopped
+    ports:
+      - "${DB_EXTERNAL_PORT:-3307}:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_pass
+      - MYSQL_DATABASE=banksploit
+      - MYSQL_USER=banksploit
+      - MYSQL_PASSWORD=banksploit_pass
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+      - banksploit-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - banksploit-net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: banksploit-pma
+    restart: unless-stopped
+    ports:
+      - "${PMA_PORT:-8081}:80"
+    environment:
+      - PMA_HOST=db
+      - PMA_USER=banksploit
+      - PMA_PASSWORD=banksploit_pass
+    depends_on:
+      - db
+    networks:
+      - banksploit-net
+
+volumes:
+  banksploit-data:
+
+networks:
+  banksploit-net:
+    driver: bridge

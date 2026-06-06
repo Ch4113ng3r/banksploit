@@ -1,0 +1,710 @@
+{
+    "_meta": {
+        "name": "BankSploit vulnerability configuration",
+        "description": "Per-vulnerability training levels. level 0 = fully vulnerable, 1 = weak mitigation, 2 = partial fix, 3 = secure. isVulnerable() is true while level < 3.",
+        "levels": [
+            "fully vulnerable (default)",
+            "naive/blacklist mitigation, still bypassable",
+            "partial fix",
+            "secure"
+        ],
+        "counts": {
+            "generic": 12,
+            "logical": 25,
+            "total": 37
+        },
+        "id_scheme": "Keys within each module are the spec IDs lowercased (g1..g12, l1..l24). G = generic web vuln, L = banking logical vuln."
+    },
+    "modules": {
+        "auth": {
+            "g1": {
+                "id": "G1",
+                "title": "SQL injection (login bypass)",
+                "type": "generic",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-89",
+                "description": "Login query concatenates customer_id/password and compares the insecure password_md5 column. Also governs md5-vs-bcrypt: at level 3 the query is parameterized and uses password_verify() against password_hash.",
+                "attack_scenario": "Login as any user with ' OR 1=1 -- in customer_id. At level 1 a basic blacklist blocks OR but not UNION.",
+                "hints": [
+                    "The login form sends your input straight into a query. What happens if your Customer ID contains a single quote?",
+                    "Comment out the password check. MySQL's -- comment needs a trailing space; the query is one line.",
+                    "Try Customer ID: ADMIN001' --  (trailing space), any password. At level 1, OR is filtered — pivot to a UNION SELECT."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{auth_g1_pwned}"
+            },
+            "l10": {
+                "id": "L10",
+                "title": "OTP brute-force",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-307",
+                "description": "4-digit OTP (login/transfer) valid for 24h with no rate limiting and no lockout. Secondary module: transfer.",
+                "attack_scenario": "Only 10,000 combinations and the code stays valid for 24h — at ~500 req/s any OTP falls in seconds.",
+                "hints": [
+                    "The OTP is only 4 digits. Is anything stopping you from trying again?",
+                    "Check for rate limiting / lockout after failed OTP attempts — there is none at level 0.",
+                    "Script 0000–9999 against the verify endpoint; no counter increments failed_attempts for OTP."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l10_pwned}"
+            },
+            "l11": {
+                "id": "L11",
+                "title": "OTP in response body",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-200",
+                "description": "The /auth/login JSON response includes the generated OTP 'for dev convenience' and it was never removed.",
+                "attack_scenario": "Read the OTP straight from the login API response — no SMS access needed.",
+                "hints": [
+                    "You don't have the victim's phone. Do you even need it?",
+                    "Inspect the full JSON returned by the login call.",
+                    "The otp field is present in the response body at level 0; use it directly."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{auth_l11_pwned}"
+            },
+            "l12": {
+                "id": "L12",
+                "title": "JWT alg:none",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A02:2021",
+                "cwe_id": "CWE-347",
+                "description": "Login issues a JWT. At level 0 the verifier accepts alg=none (unsigned), allowing forgery without the secret. At level 3 only HS256 with the server secret is accepted.",
+                "attack_scenario": "Forge a token with header {\"alg\":\"none\"} and arbitrary claims to bypass authentication.",
+                "hints": [
+                    "Decode the JWT (base64url). Look at the header's alg field.",
+                    "What if you set alg to none and drop the signature?",
+                    "Re-encode header {\"alg\":\"none\",\"typ\":\"JWT\"} with a forged payload and empty signature; the server trusts it at level 0."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l12_pwned}"
+            },
+            "l13": {
+                "id": "L13",
+                "title": "Predictable reset tokens",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-340",
+                "description": "Password reset tokens are sequential integers or base64(user_id + timestamp), not random.",
+                "attack_scenario": "Guess another user's reset token and take over the account.",
+                "hints": [
+                    "Request a reset and look closely at the token — is it random?",
+                    "Try decoding it; is it base64 of predictable values?",
+                    "Increment/derive the token for another user_id and submit it to the reset endpoint."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l13_pwned}"
+            },
+            "l14": {
+                "id": "L14",
+                "title": "Session fixation",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-384",
+                "description": "Session ID is not regenerated after login. Governs Session::start()/regenerate(): level 3 regenerates the ID and sets httponly/secure cookie flags.",
+                "attack_scenario": "Attacker fixes a known PHPSESSID, victim logs in, attacker reuses the same ID.",
+                "hints": [
+                    "Note your session cookie before logging in, then after. Did it change?",
+                    "At level 0 the ID is identical pre/post login — that's fixation.",
+                    "Set a victim's PHPSESSID to a value you know; after they log in, that same session is authenticated."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l14_pwned}"
+            },
+            "l15": {
+                "id": "L15",
+                "title": "No session invalidation on password change",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-613",
+                "description": "Changing the password does not destroy other active sessions.",
+                "attack_scenario": "A stolen session token keeps working even after the victim changes their password.",
+                "hints": [
+                    "Steal a session, then have the victim change their password.",
+                    "Does your old session still work afterwards?",
+                    "At level 0 nothing invalidates sessions_log entries on password change; the token persists."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l15_pwned}"
+            },
+            "l16": {
+                "id": "L16",
+                "title": "Account enumeration",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-203",
+                "description": "Distinct messages: 'Customer ID not found' vs 'Incorrect password'; register/forgot-password leak existence too.",
+                "attack_scenario": "Enumerate valid Customer IDs / emails from differing responses.",
+                "hints": [
+                    "Compare the error for a bad Customer ID vs a good ID with a bad password.",
+                    "Different messages = an oracle for which accounts exist.",
+                    "At level 3 the message is identical regardless of which part was wrong."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l16_pwned}"
+            },
+            "l17": {
+                "id": "L17",
+                "title": "Sensitive data in JWT",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A02:2021",
+                "cwe_id": "CWE-200",
+                "description": "JWT payload embeds balance, PAN, Aadhaar. Governs how much PII generateJWT() puts in claims.",
+                "attack_scenario": "base64-decode the JWT payload to read PII without any further access.",
+                "hints": [
+                    "A JWT payload is just base64 — not encrypted.",
+                    "Decode the middle segment of the token.",
+                    "At level 0 it contains pan/aadhaar/balance; level 3 carries only sub + role + exp."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{auth_l17_pwned}"
+            },
+            "l25": {
+                "id": "L25",
+                "title": "Session puzzling (forgot-password)",
+                "type": "logical",
+                "module": "auth",
+                "level": 0,
+                "owasp_category": "A07:2021",
+                "cwe_id": "CWE-841",
+                "description": "The forgot-password journey overloads the SAME session key ($_SESSION['user']) that the authenticated area checks. After step 1 (valid email) the app creates a full auth session, so the 5 security questions in step 2 are optional. Graduated: L0-2 set $_SESSION['user'] (full account takeover); L3 keeps reset state in an isolated key and never touches the auth session.",
+                "attack_scenario": "Submit a victim's email at /forgot-password, then browse straight to /dashboard — you are logged in as them (the admin's email yields an admin session). The security questions are never needed.",
+                "hints": [
+                    "What session does the forgot-password flow create before you have proven anything?",
+                    "After entering just the email, try opening /dashboard in the same browser.",
+                    "The reset flow reuses the login session variable; at L0-2 step 1 alone authenticates you. Watch it live at /debug/session."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{auth_l25_pwned}"
+            }
+        },
+        "statements": {
+            "g2": {
+                "id": "G2",
+                "title": "SQL injection (data extraction)",
+                "type": "generic",
+                "module": "statements",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-89",
+                "description": "Search/date filters (statements, transfer history, admin audit) concatenate input, graduated via g2_term(): L0 raw -> UNION injection; L1 naive blacklist strips union/select/--/#/;/quote (bypass with case/keyword tricks); L2 escapes quotes (addslashes) but still concatenates (quote-broken payloads fail, numeric/2nd-order may survive); L3 parameterized (g2_is_secure()).",
+                "attack_scenario": "L0: UNION SELECT card_number_encrypted, cvv_encrypted ... in the search/date filter. L1: bypass the word filter. L2: find a context that doesn't need a quote.",
+                "hints": [
+                    "The statement search builds SQL from your query string.",
+                    "Balance the columns and UNION SELECT from another table.",
+                    "At L1 the obvious keywords are stripped — vary case or split them; at L2 quotes are escaped, so look for a numeric/quote-free injection point. Column count must match the original SELECT."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{statements_g2_pwned}"
+            },
+            "g4": {
+                "id": "G4",
+                "title": "Reflected XSS",
+                "type": "generic",
+                "module": "statements",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-79",
+                "description": "The statement search reflects the q parameter into the page without encoding.",
+                "attack_scenario": "?q=<script>alert(1)</script> executes in the victim's browser.",
+                "hints": [
+                    "Your search term is echoed back on the results page.",
+                    "Is it HTML-encoded? Try injecting a tag.",
+                    "?q=<script>alert(document.cookie)</script>; level 3 uses htmlspecialchars()."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{statements_g4_pwned}"
+            },
+            "g8": {
+                "id": "G8",
+                "title": "Path traversal",
+                "type": "generic",
+                "module": "statements",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-22",
+                "description": "CSV export endpoint joins a user-supplied file name with no sanitization.",
+                "attack_scenario": "/export?file=../../../../etc/passwd reads arbitrary files.",
+                "hints": [
+                    "The export endpoint takes a file name. Where does it read from?",
+                    "Try climbing out of the export directory with ../.",
+                    "?file=../../../../etc/passwd; level 3 uses basename() + a whitelist directory."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{statements_g8_pwned}"
+            },
+            "g9": {
+                "id": "G9",
+                "title": "Command injection",
+                "type": "generic",
+                "module": "statements",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-78",
+                "description": "PDF statement generation shells out via exec() with a user-influenced filename/account name.",
+                "attack_scenario": "Account name ;id; injects an OS command into the exec() call.",
+                "hints": [
+                    "PDF generation runs an external command. What feeds its arguments?",
+                    "Shell metacharacters in your name/filename may break out.",
+                    "Inject ;id; or $(...) ; level 3 uses escapeshellarg() or avoids the shell entirely."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{statements_g9_pwned}"
+            }
+        },
+        "beneficiary": {
+            "g3": {
+                "id": "G3",
+                "title": "Stored XSS",
+                "type": "generic",
+                "module": "beneficiary",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-79",
+                "description": "Beneficiary name is stored raw and rendered without encoding in the beneficiary list and the admin support queue.",
+                "attack_scenario": "<script> in beneficiary name fires when an admin or the user views the list.",
+                "hints": [
+                    "Add a beneficiary — is the name sanitized on the way in or out?",
+                    "Store a tag and view the list.",
+                    "Name = <script>fetch('/steal?c='+document.cookie)</script>; fires in the admin queue too."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{beneficiary_g3_pwned}"
+            },
+            "l3": {
+                "id": "L3",
+                "title": "IDOR on beneficiary",
+                "type": "logical",
+                "module": "beneficiary",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-639",
+                "description": "GET /beneficiaries/{id} returns the row without checking it belongs to the current user.",
+                "attack_scenario": "Change {id} to view other users' beneficiary PII.",
+                "hints": [
+                    "The beneficiary URL has a numeric id.",
+                    "What if you change it to an id you don't own?",
+                    "Iterate the id; level 3 scopes the query by user_id = current user."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{beneficiary_l3_pwned}"
+            },
+            "l8": {
+                "id": "L8",
+                "title": "Cooling period bypass",
+                "type": "logical",
+                "module": "beneficiary",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-840",
+                "description": "New beneficiaries have a 24h cooling period, but cooling_period_until is taken from the client and trusted.",
+                "attack_scenario": "Set cooling_period_until to a past date to transfer immediately. (Seed: Meena Iyer is mid-cooling.)",
+                "hints": [
+                    "Newly added payees can't receive funds yet. Who decides 'yet'?",
+                    "Look at the cooling_period_until field in the request.",
+                    "Send a past timestamp; level 3 computes it server-side as created_at + 24h."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{beneficiary_l8_pwned}"
+            }
+        },
+        "transfer": {
+            "g5": {
+                "id": "G5",
+                "title": "CSRF",
+                "type": "generic",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-352",
+                "description": "Transfer form has no anti-CSRF token. Governs the global CSRF class: level 0 = generateToken() returns '' and validateToken() always true; level 3 = real token + validation.",
+                "attack_scenario": "An attacker page auto-submits a transfer form to BankSploit using the victim's cookies.",
+                "hints": [
+                    "Does the transfer form carry an unpredictable token?",
+                    "Host a page that POSTs to /transfer and visit it while logged in.",
+                    "At level 0 there is no token; level 3 requires a per-session CSRF token."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_g5_pwned}"
+            },
+            "l1": {
+                "id": "L1",
+                "title": "IDOR on account_id",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-639",
+                "description": "from_account_id in the transfer/statement-export request is trusted without ownership check. Secondary module: statements.",
+                "attack_scenario": "Set from_account to another user's account ID to move their funds / read their transactions.",
+                "hints": [
+                    "Where does the server decide which account you're sending from?",
+                    "Swap from_account_id for one you don't own.",
+                    "Level 3 verifies the account's user_id matches the session user."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l1_pwned}"
+            },
+            "l2": {
+                "id": "L2",
+                "title": "IDOR on transaction receipt",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-639",
+                "description": "/transfer/{id}/receipt returns any transaction's receipt by id.",
+                "attack_scenario": "Enumerate transaction IDs to download other users' receipts (PII).",
+                "hints": [
+                    "Receipts are addressed by transaction id.",
+                    "Enumerate ids around your own.",
+                    "Level 3 checks the txn touches one of the current user's accounts."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l2_pwned}"
+            },
+            "l6": {
+                "id": "L6",
+                "title": "Negative transfer amount",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-840",
+                "description": "No server-side validation that amount > 0; a negative amount reverses the debit.",
+                "attack_scenario": "amount = -5000 credits the from_account instead of debiting it.",
+                "hints": [
+                    "What does subtracting a negative number do to your balance?",
+                    "Can you send a negative amount?",
+                    "amount=-5000; level 3 rejects amount <= 0 server-side."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l6_pwned}"
+            },
+            "l7": {
+                "id": "L7",
+                "title": "Race condition (double spend)",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-362",
+                "description": "Balance check and debit are not atomic; concurrent requests both pass the check.",
+                "attack_scenario": "Fire two concurrent transfers for the full balance — both succeed.",
+                "hints": [
+                    "What happens if two transfers read the balance at the same instant?",
+                    "Send concurrent requests for the same funds.",
+                    "Level 3 uses SELECT ... FOR UPDATE / a transaction to serialize the debit."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l7_pwned}"
+            },
+            "l9": {
+                "id": "L9",
+                "title": "Step-skipping in wizard",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-841",
+                "description": "No server-side state machine: /transfer/verify-otp can be called without initiate/confirm.",
+                "attack_scenario": "Skip straight to verify-otp to bypass review/confirmation.",
+                "hints": [
+                    "The transfer is a multi-step wizard. Is each step enforced?",
+                    "Call the final step directly.",
+                    "Level 3 tracks the wizard stage in the session and rejects out-of-order steps."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l9_pwned}"
+            },
+            "l20": {
+                "id": "L20",
+                "title": "Rounding / salami attack",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-682",
+                "description": "Interest / currency math uses floating point; sub-paisa remainders accumulate to the attacker.",
+                "attack_scenario": "Repeated fractional operations skim micro-amounts at scale.",
+                "hints": [
+                    "How is fractional currency handled — float or integer paisa?",
+                    "Where do the rounding remainders go?",
+                    "Level 3 uses integer paisa / bcmath and rounds deterministically."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l20_pwned}"
+            },
+            "l21": {
+                "id": "L21",
+                "title": "Daily limit bypass",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-840",
+                "description": "Per-transaction limit only; splitting transfers or spoofing the timezone header resets the daily counter.",
+                "attack_scenario": "Many small transfers, or a changed timezone header, exceed daily_limit.",
+                "hints": [
+                    "The limit is checked per transaction, not per day.",
+                    "Split the amount, or influence what 'today' means.",
+                    "Level 3 aggregates the day's transfers server-side in a fixed timezone."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l21_pwned}"
+            },
+            "l23": {
+                "id": "L23",
+                "title": "Self-transfer cashback abuse",
+                "type": "logical",
+                "module": "transfer",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-840",
+                "description": "Promotional cashback triggers even when source and destination belong to the same user.",
+                "attack_scenario": "Repeatedly transfer to your own account to farm cashback and drain the promo pool.",
+                "hints": [
+                    "Cashback fires on transfers. Does it check who owns the destination?",
+                    "Transfer to your own second account repeatedly.",
+                    "Level 3 excludes same-owner transfers from cashback eligibility."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{transfer_l23_pwned}"
+            }
+        },
+        "loans": {
+            "g6": {
+                "id": "G6",
+                "title": "SSRF",
+                "type": "generic",
+                "module": "loans",
+                "level": 0,
+                "owasp_category": "A10:2021",
+                "cwe_id": "CWE-918",
+                "description": "Loan document upload accepts a URL the server fetches, with no host allow-list.",
+                "attack_scenario": "Point it at http://169.254.169.254/ or internal services.",
+                "hints": [
+                    "You can supply a URL for the document instead of a file.",
+                    "The server fetches it — from where can it reach?",
+                    "http://169.254.169.254/latest/meta-data/ ; level 3 allow-lists external hosts and blocks link-local."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{loans_g6_pwned}"
+            },
+            "g7": {
+                "id": "G7",
+                "title": "File upload (webshell)",
+                "type": "generic",
+                "module": "loans",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-434",
+                "description": "KYC/loan document upload performs no server-side type check (level 1: client-side .jpg only). Secondary module: KYC.",
+                "attack_scenario": "Upload shell.php as a KYC document, then browse to it for RCE.",
+                "hints": [
+                    "What file types does the upload actually accept on the server?",
+                    "Level 1 only checks on the client — bypass it with a proxy.",
+                    "Upload a .php webshell to uploads/ and request it; level 3 validates MIME + extension + stores outside webroot."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{loans_g7_pwned}"
+            },
+            "g10": {
+                "id": "G10",
+                "title": "XXE",
+                "type": "generic",
+                "module": "loans",
+                "level": 0,
+                "owasp_category": "A05:2021",
+                "cwe_id": "CWE-611",
+                "description": "XML loan-document parsing has external entity loading enabled.",
+                "attack_scenario": "Define an external entity to read /etc/passwd or trigger SSRF.",
+                "hints": [
+                    "The loan importer parses XML. Are external entities disabled?",
+                    "Define a DOCTYPE with an external entity.",
+                    "<!ENTITY x SYSTEM 'file:///etc/passwd'> ; level 3 sets libxml_disable_entity_loader / LIBXML_NONET."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{loans_g10_pwned}"
+            },
+            "l22": {
+                "id": "L22",
+                "title": "Loan parameter tampering",
+                "type": "logical",
+                "module": "loans",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-472",
+                "description": "interest_rate / tenure_months are taken from the request body and trusted.",
+                "attack_scenario": "Lower interest_rate or extend tenure in the application request to get a better EMI.",
+                "hints": [
+                    "The application request includes the rate and tenure.",
+                    "What if you change them to your advantage?",
+                    "Set interest_rate=0.1; level 3 derives rate/tenure server-side from the product, ignoring client values."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{loans_l22_pwned}"
+            }
+        },
+        "templates": {
+            "g11": {
+                "id": "G11",
+                "title": "Local file inclusion",
+                "type": "generic",
+                "module": "templates",
+                "level": 0,
+                "owasp_category": "A03:2021",
+                "cwe_id": "CWE-98",
+                "description": "Page rendering does include($_GET['page']) with no whitelist (allow_url_include is on).",
+                "attack_scenario": "?page=../../etc/passwd or ?page=php://filter/convert.base64-encode/resource=config/database",
+                "hints": [
+                    "The page is selected by a query parameter that gets include()d.",
+                    "Can you point it outside the templates directory?",
+                    "?page=php://filter/convert.base64-encode/resource=config/database to leak source; level 3 whitelists page names."
+                ],
+                "category": "Injection",
+                "flag": "BANKSPLOIT{templates_g11_pwned}"
+            }
+        },
+        "sessions": {
+            "g12": {
+                "id": "G12",
+                "title": "Insecure deserialization",
+                "type": "generic",
+                "module": "sessions",
+                "level": 0,
+                "owasp_category": "A08:2021",
+                "cwe_id": "CWE-502",
+                "description": "User-influenced PHP serialized data is unserialize()d, enabling object-injection gadgets via __wakeup()/__destruct().",
+                "attack_scenario": "Craft a serialized object to reach a magic-method gadget for RCE/file write.",
+                "hints": [
+                    "Some state is stored as PHP serialized data you can influence.",
+                    "unserialize() on attacker input instantiates arbitrary classes.",
+                    "Build a gadget chain hitting __wakeup()/__destruct(); level 3 uses JSON or allowed_classes=false."
+                ],
+                "category": "Crypto",
+                "flag": "BANKSPLOIT{sessions_g12_pwned}"
+            }
+        },
+        "admin": {
+            "l4": {
+                "id": "L4",
+                "title": "Broken function-level authorization",
+                "type": "logical",
+                "module": "admin",
+                "level": 0,
+                "owasp_category": "A01:2021",
+                "cwe_id": "CWE-285",
+                "description": "Admin role enforcement on /admin pages and /api/v1/admin/* endpoints, graduated: L0 no check at all (login is enough); L1 trusts a client-controlled admin flag (X-Admin header / is_admin cookie or param) and is bypassable; L2 real check on the HTML pages but the JSON API still skips it; L3 server-side role check (Auth::requireAdmin) on every surface.",
+                "attack_scenario": "A regular user calls POST /api/v1/admin/users/{id}/unlock or GET /api/v1/admin/users. At L1, send 'X-Admin: true'. At L2, the /admin page redirects but the API still returns data.",
+                "hints": [
+                    "Admin actions have predictable URLs. Is the API protected as well as the page?",
+                    "Call an admin endpoint as a normal user. Try an X-Admin: true header. Try the API even if the page bounces you.",
+                    "Level 3 calls Auth::requireAdmin() on every admin route AND every admin API endpoint."
+                ],
+                "category": "Auth",
+                "flag": "BANKSPLOIT{admin_l4_pwned}"
+            }
+        },
+        "profile": {
+            "l5": {
+                "id": "L5",
+                "title": "Mass assignment",
+                "type": "logical",
+                "module": "profile",
+                "level": 0,
+                "owasp_category": "A08:2021",
+                "cwe_id": "CWE-915",
+                "description": "Profile update binds every field of the JSON body to the user row, including role / daily_limit.",
+                "attack_scenario": "Add role=admin or daily_limit=9999999 to the profile-update body.",
+                "hints": [
+                    "The profile update accepts a JSON object. Which fields does it actually save?",
+                    "Add a field the form never shows you.",
+                    "Send role=admin; level 3 binds only an explicit allow-list (name/email/phone)."
+                ],
+                "category": "Logic",
+                "flag": "BANKSPLOIT{profile_l5_pwned}"
+            }
+        },
+        "accounts": {
+            "l19": {
+                "id": "L19",
+                "title": "Hidden API fields",
+                "type": "logical",
+                "module": "accounts",
+                "level": 0,
+                "owasp_category": "A04:2021",
+                "cwe_id": "CWE-213",
+                "description": "Account API returns internal fields (internal_user_id, role, created_at, last_login_ip) the UI never shows.",
+                "attack_scenario": "Read the raw JSON to harvest internal metadata.",
+                "hints": [
+                    "The UI shows little; what does the raw API response contain?",
+                    "Diff the JSON against what's rendered.",
+                    "Level 3 serializes an explicit public field set only."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{accounts_l19_pwned}"
+            }
+        },
+        "cards": {
+            "l24": {
+                "id": "L24",
+                "title": "Card details in plaintext",
+                "type": "logical",
+                "module": "cards",
+                "level": 0,
+                "owasp_category": "A02:2021",
+                "cwe_id": "CWE-311",
+                "description": "card_number/CVV are stored unencrypted (columns named *_encrypted but plaintext), so SQLi/over-fetch reveals them.",
+                "attack_scenario": "Any read of the cards table exposes full PAN + CVV.",
+                "hints": [
+                    "The card columns say 'encrypted'. Are they?",
+                    "Dump a card row and look at the value.",
+                    "Level 3 stores only a masked PAN + an encrypted blob, never the CVV."
+                ],
+                "category": "Crypto",
+                "flag": "BANKSPLOIT{cards_l24_pwned}"
+            }
+        },
+        "core": {
+            "l18": {
+                "id": "L18",
+                "title": "Verbose error messages",
+                "type": "logical",
+                "module": "core",
+                "level": 0,
+                "owasp_category": "A05:2021",
+                "cwe_id": "CWE-209",
+                "description": "App-wide error disclosure, graduated via l18_error(): L0 full raw message (SQL text, schema, file paths); L1 shows only the driver SQLSTATE class e.g. 'Login failed. [42S22]' (leaks error category, not the query); L2 generic message + a correlation ref, detail logged server-side only; L3 single generic message, nothing leaked.",
+                "attack_scenario": "Trigger a DB/parse error and read what comes back. At L0 it reveals schema/columns; at L1 just a SQLSTATE code; at L2 only a ref id.",
+                "hints": [
+                    "Break an input and read the error carefully.",
+                    "Does it name tables, columns, or file paths — or just a code?",
+                    "Level 3 shows a generic message and logs the detail server-side only."
+                ],
+                "category": "Info Disclosure",
+                "flag": "BANKSPLOIT{core_l18_pwned}"
+            }
+        }
+    }
+}

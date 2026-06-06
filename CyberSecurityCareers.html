@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers in Cybersecurity — Roles, Domains & How to Start</title>
+<style>
+  :root{
+    --ink:#0f1b2d; --muted:#566377; --line:#e4ebf3; --bg:#eef3f9; --card:#ffffff;
+    --red:#dc2626; --redb:#b91c1c;
+    --blue:#2563eb; --blueb:#1d4ed8;
+    --purple:#7c3aed; --purpleb:#6d28d9;
+    --teal:#0d9488; --tealb:#0f766e;
+    --amber:#d97706; --amberb:#b45309;
+    --slate:#475569; --slateb:#334155;
+    --pink:#db2777; --pinkb:#be185d;
+    --green:#16a34a; --greenb:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 22px 80px}
+
+  /* hero */
+  .hero{position:relative;background:linear-gradient(135deg,#0f172a,#1e293b 55%,#312e81);color:#fff;
+        border-radius:20px;padding:42px 46px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.28)}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
+        background:radial-gradient(circle at 30% 30%,rgba(124,58,237,.55),transparent 70%)}
+  .hero .kick{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;
+        letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc}
+  .hero .kick .bar{width:28px;height:4px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+  .hero h1{margin:10px 0 6px;font-size:38px;line-height:1.06;font-weight:800;letter-spacing:-.6px}
+  .hero p{margin:0;max-width:760px;color:#cbd5e1;font-size:15px}
+
+  /* table of contents */
+  .toc{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 6px}
+  .toc a{font-size:12.8px;font-weight:600;text-decoration:none;color:var(--slateb);
+         background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;transition:.15s}
+  .toc a:hover{border-color:#c7d2e6;transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,27,45,.07)}
+  .toc a .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+  /* domain section */
+  .domain{margin-top:40px}
+  .domain-head{display:flex;align-items:center;gap:13px;margin-bottom:6px}
+  .domain-head .chip{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+        font-size:22px;color:#fff;flex:none;box-shadow:0 8px 18px rgba(2,8,23,.16)}
+  .domain-head h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.3px}
+  .domain-head .tagline{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+
+  /* role grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:18px}
+  .role{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px 18px 16px;
+        position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(15,27,45,.05);transition:.16s}
+  .role:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,27,45,.10)}
+  .role::before{content:"";position:absolute;top:0;left:0;width:5px;height:100%;background:var(--accent,#64748b)}
+  .role h3{margin:0 0 6px;font-size:16px;font-weight:800;letter-spacing:-.2px;padding-left:6px}
+  .role .what{margin:0 0 11px;font-size:13.3px;color:#3c4858;padding-left:6px}
+  .role .start{margin:0;padding:10px 12px 10px;background:#f7faff;border:1px dashed #d8e2f0;border-radius:10px}
+  .role .start b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#475569);display:block;margin-bottom:4px}
+  .role .start span{font-size:12.5px;color:var(--muted);display:block}
+  .role .certs{margin-top:7px}
+  .role .certs .t{display:inline-block;font-size:11px;font-weight:600;color:var(--slateb);
+        background:#eef2f9;border:1px solid #e0e8f3;border-radius:6px;padding:2px 8px;margin:3px 4px 0 0}
+
+  /* color-wheel section */
+  .wheel{margin-top:42px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 30px;
+         box-shadow:0 10px 30px rgba(15,27,45,.06)}
+  .wheel h2{margin:0 0 4px;font-size:22px;font-weight:800}
+  .wheel .sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+  .wheel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+  .team{border-radius:12px;padding:14px 15px;color:#fff;position:relative;overflow:hidden;min-height:104px}
+  .team h4{margin:0 0 5px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .team p{margin:0;font-size:12.4px;line-height:1.45;opacity:.96}
+  .team .swatch{width:14px;height:14px;border-radius:4px;border:2px solid rgba(255,255,255,.85);flex:none}
+
+  /* how-to-start strip */
+  .ladder{margin-top:42px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:18px;
+          padding:30px 32px;box-shadow:0 16px 40px rgba(13,148,136,.25)}
+  .ladder h2{margin:0 0 4px;font-size:22px;font-weight:800}
+  .ladder .sub{margin:0 0 20px;color:#d1faf4;font-size:13.5px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+  .step{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:15px 16px;backdrop-filter:blur(2px)}
+  .step .n{width:30px;height:30px;border-radius:9px;background:#fff;color:#0f766e;font-weight:800;
+        display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:9px}
+  .step h4{margin:0 0 5px;font-size:14px;font-weight:800}
+  .step p{margin:0;font-size:12.3px;line-height:1.45;color:#ecfeff}
+
+  /* foundations + free resources */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px 24px;box-shadow:0 8px 20px rgba(15,27,45,.05)}
+  .panel h3{margin:0 0 12px;font-size:17px;font-weight:800}
+  .panel ul{margin:0;padding-left:18px}
+  .panel li{font-size:13.2px;color:#3c4858;margin-bottom:7px}
+  .panel li b{color:var(--ink)}
+
+  .foot{margin-top:40px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  @media (max-width:720px){
+    .hero{padding:28px 22px}.hero h1{font-size:28px}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== HERO ===================== -->
+  <div class="hero">
+    <span class="kick"><span class="bar"></span> Career Guidance</span>
+    <h1>Careers in Cybersecurity</h1>
+    <p>The security function is far wider than “hacking.” It spans people who break in to prove risk, people who
+    defend and respond, people who build secure systems, and people who govern and measure it all. Here is a map of
+    the major roles across every domain — what each one actually does, and the concrete first steps and
+    certifications you can start working toward from college.</p>
+  </div>
+
+  <!-- ===================== TOC ===================== -->
+  <div class="toc">
+    <a href="#offensive"><span class="dot" style="background:var(--red)"></span>Offensive</a>
+    <a href="#defensive"><span class="dot" style="background:var(--blue)"></span>Defensive / Blue</a>
+    <a href="#purple"><span class="dot" style="background:var(--purple)"></span>Purple &amp; Threat</a>
+    <a href="#engineering"><span class="dot" style="background:var(--teal)"></span>Security Engineering</a>
+    <a href="#vulnmgmt"><span class="dot" style="background:var(--amber)"></span>Vuln Mgmt &amp; Ops</a>
+    <a href="#grc"><span class="dot" style="background:var(--slate)"></span>GRC / Compliance</a>
+    <a href="#specialized"><span class="dot" style="background:var(--pink)"></span>Specialized</a>
+    <a href="#leadership"><span class="dot" style="background:var(--green)"></span>Leadership</a>
+    <a href="#wheel"><span class="dot" style="background:#f59e0b"></span>Team Colours</a>
+    <a href="#ladder"><span class="dot" style="background:#0d9488"></span>How to Start</a>
+  </div>
+
+  <!-- ===================== OFFENSIVE ===================== -->
+  <section class="domain" id="offensive">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--red),var(--redb))">⚔️</div>
+      <div>
+        <h2>Offensive Security</h2>
+        <p class="tagline">Find and prove weaknesses before a real attacker does — always with authorization.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--red)">
+        <h3>Penetration Tester</h3>
+        <p class="what">Simulates real attacks within an agreed scope and reports each finding with proof and a fix. One role, many engagement types — web &amp; mobile apps, networks &amp; infrastructure, wireless, and social-engineering / physical entry; most testers start broad, then specialise in one area.</p>
+        <div class="start"><b>Start here</b>
+          <span>Linux + networking, the OWASP Top 10, and hands-on labs. Learn methodology from the OWASP Web Security Testing Guide (WSTG) and practise on the PortSwigger Web Security Academy.</span>
+          <div class="certs"><span class="t">OWASP WSTG</span><span class="t">PortSwigger Academy</span><span class="t">eJPT</span><span class="t">PenTest+</span><span class="t">OSCP</span><span class="t">CEH</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--red)">
+        <h3>Red Teamer</h3>
+        <p class="what">Runs goal-based, stealthy, full-scope adversary simulations (phishing → foothold → objective) to test people, process and detection together.</p>
+        <div class="start"><b>Start here</b>
+          <span>Master pentesting first; learn C2, OPSEC and evasion.</span>
+          <div class="certs"><span class="t">CRTO</span><span class="t">OSEP</span><span class="t">GXPN</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--red)">
+        <h3>Exploit Developer</h3>
+        <p class="what">Writes working exploits for vulnerabilities — buffer overflows, memory corruption, bypassing protections like ASLR/DEP.</p>
+        <div class="start"><b>Start here</b>
+          <span>C, assembly (x86/x64), debuggers, how memory works.</span>
+          <div class="certs"><span class="t">OSED</span><span class="t">GXPN</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--red)">
+        <h3>Vulnerability Researcher</h3>
+        <p class="what">Hunts unknown (0-day) flaws in software, firmware or protocols through reverse engineering and fuzzing, then reports them responsibly.</p>
+        <div class="start"><b>Start here</b>
+          <span>Reverse engineering, fuzzing, deep OS/internals knowledge.</span>
+          <div class="certs"><span class="t">OSED</span><span class="t">CTF practice</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--red)">
+        <h3>Bug Bounty Hunter</h3>
+        <p class="what">Independently finds and reports bugs to companies through public programs for rewards — a great way to build a portfolio early.</p>
+        <div class="start"><b>Start here</b>
+          <span>HackerOne/Bugcrowd, recon skills, web fundamentals.</span>
+          <div class="certs"><span class="t">No cert needed</span><span class="t">Public reports</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== DEFENSIVE ===================== -->
+  <section class="domain" id="defensive">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--blue),var(--blueb))">🛡️</div>
+      <div>
+        <h2>Defensive Security (Blue Team)</h2>
+        <p class="tagline">Detect, investigate and respond — keep the attacker out, and catch them when they get in.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>SOC Analyst (Tier 1 → 3)</h3>
+        <p class="what">Watches the Security Operations Centre, triages alerts from the SIEM, and escalates real incidents. The classic entry point into defence.</p>
+        <div class="start"><b>Start here</b>
+          <span>Logs, SIEM basics, networking, common attack patterns.</span>
+          <div class="certs"><span class="t">CompTIA Security+</span><span class="t">CySA+</span><span class="t">BTL1</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>Incident Responder (DFIR)</h3>
+        <p class="what">Leads the response when something breaks in — contains the breach, removes the attacker, and restores operations.</p>
+        <div class="start"><b>Start here</b>
+          <span>Windows/Linux internals, log analysis, IR process.</span>
+          <div class="certs"><span class="t">GCIH</span><span class="t">BTL1/BTL2</span><span class="t">ECIR</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>Digital Forensics Analyst</h3>
+        <p class="what">Recovers and analyses evidence from disks, memory and mobile devices to reconstruct what happened — often for legal use.</p>
+        <div class="start"><b>Start here</b>
+          <span>File systems, memory forensics, chain of custody.</span>
+          <div class="certs"><span class="t">GCFA</span><span class="t">GCFE</span><span class="t">CHFI</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>Threat Hunter</h3>
+        <p class="what">Proactively searches the environment for hidden attackers that alerts missed, using hypotheses and behavioural analysis.</p>
+        <div class="start"><b>Start here</b>
+          <span>MITRE ATT&amp;CK, EDR telemetry, attacker tradecraft.</span>
+          <div class="certs"><span class="t">GCTI</span><span class="t">eCTHP</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>Malware Analyst</h3>
+        <p class="what">Pulls apart malicious software to understand what it does, how it spreads, and how to detect and remove it — applying reverse-engineering skills to live threats.</p>
+        <div class="start"><b>Start here</b>
+          <span>Assembly, sandboxing, Ghidra/IDA, safe lab setup.</span>
+          <div class="certs"><span class="t">GREM</span><span class="t">CRMA</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--blue)">
+        <h3>Detection Engineer</h3>
+        <p class="what">Builds and tunes the rules, signatures and analytics (SIEM/EDR) that turn raw telemetry into reliable alerts.</p>
+        <div class="start"><b>Start here</b>
+          <span>SIEM query languages, Sigma rules, ATT&amp;CK mapping.</span>
+          <div class="certs"><span class="t">CySA+</span><span class="t">GCDA</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== PURPLE & THREAT ===================== -->
+  <section class="domain" id="purple">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--purple),var(--purpleb))">🟣</div>
+      <div>
+        <h2>Purple Team &amp; Threat Intelligence</h2>
+        <p class="tagline">Where offence and defence work together, informed by what real adversaries are doing.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--purple)">
+        <h3>Purple Teamer</h3>
+        <p class="what">Bridges red and blue: runs attacks live while the defenders watch, so detections are improved in real time instead of after a report.</p>
+        <div class="start"><b>Start here</b>
+          <span>Both offensive TTPs and detection logic; ATT&amp;CK.</span>
+          <div class="certs"><span class="t">Red + Blue base</span><span class="t">CRTO</span><span class="t">BTL1</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--purple)">
+        <h3>Cyber Threat Intelligence (CTI) Analyst</h3>
+        <p class="what">Tracks threat actors, campaigns and indicators, then turns that into actionable guidance for the defenders and leadership.</p>
+        <div class="start"><b>Start here</b>
+          <span>OSINT, the intelligence cycle, ATT&amp;CK, report writing.</span>
+          <div class="certs"><span class="t">GCTI</span><span class="t">CTIA</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--purple)">
+        <h3>Adversary Emulation Specialist</h3>
+        <p class="what">Reproduces a specific threat actor’s known techniques end-to-end to measure exactly how well controls hold up against them.</p>
+        <div class="start"><b>Start here</b>
+          <span>ATT&amp;CK, Atomic Red Team, Caldero, C2 tooling.</span>
+          <div class="certs"><span class="t">CRTO</span><span class="t">OSEP</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== ENGINEERING ===================== -->
+  <section class="domain" id="engineering">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--teal),var(--tealb))">🧩</div>
+      <div>
+        <h2>Security Engineering &amp; Architecture</h2>
+        <p class="tagline">Build security in — design, code and automate systems that are hard to break.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Security Engineer</h3>
+        <p class="what">Designs, deploys and maintains the defensive tooling and controls — firewalls, EDR, identity, encryption — that protect the org.</p>
+        <div class="start"><b>Start here</b>
+          <span>Networking, OS hardening, one cloud, basic scripting.</span>
+          <div class="certs"><span class="t">Security+</span><span class="t">CCNA</span><span class="t">CISSP (later)</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Application Security (AppSec) Engineer</h3>
+        <p class="what">Works with developers to find and fix flaws in code — threat modelling, secure code review, SAST/DAST, and developer training.</p>
+        <div class="start"><b>Start here</b>
+          <span>Learn to code well, the OWASP Top 10, and a secure SDLC. Test against the OWASP Web Security Testing Guide (WSTG), verify against the OWASP ASVS standard, and practise on the PortSwigger Web Security Academy.</span>
+          <div class="certs"><span class="t">OWASP ASVS</span><span class="t">OWASP WSTG</span><span class="t">PortSwigger Academy</span><span class="t">OSWE</span><span class="t">CSSLP</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>DevSecOps Engineer</h3>
+        <p class="what">Embeds automated security checks into CI/CD pipelines so flaws are caught before code ships, without slowing delivery.</p>
+        <div class="start"><b>Start here</b>
+          <span>Git, Docker, CI/CD, IaC, pipeline security scanning.</span>
+          <div class="certs"><span class="t">DCA</span><span class="t">CKS</span><span class="t">Practical DevSecOps</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Cloud Security Engineer</h3>
+        <p class="what">Secures workloads in AWS / Azure / GCP — identity, configuration, segmentation and monitoring of cloud-native services.</p>
+        <div class="start"><b>Start here</b>
+          <span>One cloud’s fundamentals, IAM, shared-responsibility model.</span>
+          <div class="certs"><span class="t">AWS Security Specialty</span><span class="t">AZ-500</span><span class="t">CCSP</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>IAM Engineer</h3>
+        <p class="what">Owns identity and access — SSO, MFA, provisioning and least-privilege — so the right people get the right access and no more.</p>
+        <div class="start"><b>Start here</b>
+          <span>Directory services, OAuth/OIDC/SAML, RBAC.</span>
+          <div class="certs"><span class="t">Okta/Entra certs</span><span class="t">CIAM</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Security Architect</h3>
+        <p class="what">Designs the big-picture security of systems and the enterprise — sets standards and patterns the engineers build to. A senior role.</p>
+        <div class="start"><b>Start here</b>
+          <span>Broad experience first; learn architecture frameworks.</span>
+          <div class="certs"><span class="t">CISSP-ISSAP</span><span class="t">SABSA</span><span class="t">TOGAF</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Cryptography Engineer</h3>
+        <p class="what">Implements and reviews the use of encryption, key management and protocols — and avoids the subtle mistakes that break them.</p>
+        <div class="start"><b>Start here</b>
+          <span>Strong math, applied crypto, never “roll your own.”</span>
+          <div class="certs"><span class="t">CS degree path</span><span class="t">Cryptopals</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--teal)">
+        <h3>Product / Embedded Security Engineer</h3>
+        <p class="what">Secures a company’s own products — hardware, firmware, IoT — across their design and lifecycle.</p>
+        <div class="start"><b>Start here</b>
+          <span>C/embedded, hardware basics, threat modelling.</span>
+          <div class="certs"><span class="t">CSSLP</span><span class="t">hardware CTFs</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== VULN MGMT & OPS ===================== -->
+  <section class="domain" id="vulnmgmt">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--amber),var(--amberb))">📊</div>
+      <div>
+        <h2>Vulnerability Management &amp; Security Operations</h2>
+        <p class="tagline">Find weaknesses at scale, prioritise them by risk, and drive them to closure.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--amber)">
+        <h3>Vulnerability Assessment Analyst</h3>
+        <p class="what">Runs authenticated and network scans to identify known weaknesses across systems — the discovery half of the process.</p>
+        <div class="start"><b>Start here</b>
+          <span>Nessus/Qualys/OpenVAS, CVSS, asset inventory.</span>
+          <div class="certs"><span class="t">Security+</span><span class="t">CySA+</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--amber)">
+        <h3>Vulnerability Management Analyst</h3>
+        <p class="what">Owns the full lifecycle — prioritise by real risk, assign owners, track remediation SLAs, and report progress to leadership.</p>
+        <div class="start"><b>Start here</b>
+          <span>CVSS &amp; risk-based prioritisation, ticketing, metrics.</span>
+          <div class="certs"><span class="t">CySA+</span><span class="t">vendor (Tenable/Qualys)</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--amber)">
+        <h3>SOAR / Security Automation Engineer</h3>
+        <p class="what">Automates repetitive response and operations with playbooks and scripts so analysts focus on real decisions.</p>
+        <div class="start"><b>Start here</b>
+          <span>Python, APIs, the SOAR platform in use, IR workflows.</span>
+          <div class="certs"><span class="t">Python</span><span class="t">platform certs</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--amber)">
+        <h3>Security Administrator</h3>
+        <p class="what">Runs the day-to-day operation of security tools — patching, user access, policy updates and routine monitoring.</p>
+        <div class="start"><b>Start here</b>
+          <span>Sysadmin skills, one OS deeply, tool administration.</span>
+          <div class="certs"><span class="t">Security+</span><span class="t">SSCP</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== GRC ===================== -->
+  <section class="domain" id="grc">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--slate),var(--slateb))">📜</div>
+      <div>
+        <h2>Governance, Risk &amp; Compliance (GRC)</h2>
+        <p class="tagline">Set the rules, measure the risk, and prove the organisation meets its obligations.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>GRC Analyst</h3>
+        <p class="what">Maintains policies, maps controls to frameworks, and tracks how well the organisation follows its own security rules.</p>
+        <div class="start"><b>Start here</b>
+          <span>ISO 27001, NIST CSF, control frameworks, clear writing.</span>
+          <div class="certs"><span class="t">CGRC</span><span class="t">ISO 27001 LI/LA</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>Security / IT Auditor</h3>
+        <p class="what">Independently checks whether controls exist and actually work, gathers evidence, and reports gaps against a standard.</p>
+        <div class="start"><b>Start here</b>
+          <span>Audit methodology, frameworks, evidence handling.</span>
+          <div class="certs"><span class="t">CISA</span><span class="t">ISO 27001 LA</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>Risk Analyst / Risk Manager</h3>
+        <p class="what">Identifies, scores and tracks security risks, and helps the business decide what to fix, accept, transfer or avoid.</p>
+        <div class="start"><b>Start here</b>
+          <span>Risk concepts, likelihood × impact, business thinking.</span>
+          <div class="certs"><span class="t">CRISC</span><span class="t">CGRC</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>Compliance Analyst</h3>
+        <p class="what">Ensures the organisation meets specific regulations and standards — PCI-DSS, HIPAA, GDPR, SOC 2 — and prepares for assessments.</p>
+        <div class="start"><b>Start here</b>
+          <span>The relevant regulation(s), documentation discipline.</span>
+          <div class="certs"><span class="t">CGRC</span><span class="t">PCI/standard-specific</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>Privacy Officer / DPO</h3>
+        <p class="what">Protects personal data and ensures lawful, ethical handling under privacy laws like GDPR and India’s DPDP Act.</p>
+        <div class="start"><b>Start here</b>
+          <span>Privacy law, data flows, consent and rights handling.</span>
+          <div class="certs"><span class="t">CIPP</span><span class="t">CIPM</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--slate)">
+        <h3>Security Awareness &amp; Training Lead</h3>
+        <p class="what">Runs phishing simulations and education so staff become a defence rather than the weakest link.</p>
+        <div class="start"><b>Start here</b>
+          <span>Communication, behaviour change, phishing platforms.</span>
+          <div class="certs"><span class="t">SACP</span><span class="t">Security+</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== SPECIALIZED ===================== -->
+  <section class="domain" id="specialized">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--pink),var(--pinkb))">🔬</div>
+      <div>
+        <h2>Specialized &amp; Emerging Domains</h2>
+        <p class="tagline">High-demand niches where deep, focused expertise stands out.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>Reverse Engineer</h3>
+        <p class="what">Recovers the design and inner workings of compiled software without its source code — a cross-cutting skill behind malware analysis, finding 0-days, exploit development and software protection review.</p>
+        <div class="start"><b>Start here</b>
+          <span>Assembly (x86/x64), C, debuggers, and patience with binaries.</span>
+          <div class="certs"><span class="t">Ghidra / IDA / x64dbg</span><span class="t">GREM</span><span class="t">OSED</span><span class="t">crackmes.one</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>OT / ICS / SCADA Security</h3>
+        <p class="what">Protects the industrial systems that run power grids, factories and utilities — where safety and uptime come first.</p>
+        <div class="start"><b>Start here</b>
+          <span>Industrial protocols, the Purdue model, safety mindset.</span>
+          <div class="certs"><span class="t">GICSP</span><span class="t">GRID</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>IoT / Hardware Security</h3>
+        <p class="what">Tests connected devices and the hardware itself — firmware extraction, debug ports, and physical attacks.</p>
+        <div class="start"><b>Start here</b>
+          <span>Electronics basics, firmware analysis, soldering, UART/JTAG.</span>
+          <div class="certs"><span class="t">hardware CTFs</span><span class="t">SANS SEC556</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>Automotive / Aviation Security</h3>
+        <p class="what">Secures vehicles and transport systems — CAN bus, telematics and the embedded controllers behind them.</p>
+        <div class="start"><b>Start here</b>
+          <span>Embedded systems, CAN bus, relevant safety standards.</span>
+          <div class="certs"><span class="t">specialised training</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>AI / ML Security</h3>
+        <p class="what">Defends and attacks machine-learning systems — prompt injection, model poisoning, data leakage and adversarial inputs.</p>
+        <div class="start"><b>Start here</b>
+          <span>ML fundamentals, OWASP Top 10 for LLMs, MITRE ATLAS.</span>
+          <div class="certs"><span class="t">AI security courses</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>Cloud Security Architect</h3>
+        <p class="what">Designs secure-by-default cloud landing zones and guardrails across a whole multi-cloud estate.</p>
+        <div class="start"><b>Start here</b>
+          <span>Deep cloud + architecture; build from cloud engineering.</span>
+          <div class="certs"><span class="t">CCSP</span><span class="t">cloud pro/architect</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--pink)">
+        <h3>Cyber Operations (Mil / Gov)</h3>
+        <p class="what">National-level offensive and defensive operations to protect critical infrastructure and pursue threat actors.</p>
+        <div class="start"><b>Start here</b>
+          <span>Strong fundamentals; clearance-eligible programs.</span>
+          <div class="certs"><span class="t">OSCP</span><span class="t">GIAC track</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== LEADERSHIP ===================== -->
+  <section class="domain" id="leadership">
+    <div class="domain-head">
+      <div class="chip" style="background:linear-gradient(135deg,var(--green),var(--greenb))">👔</div>
+      <div>
+        <h2>Leadership &amp; Management</h2>
+        <p class="tagline">Where the function is run — strategy, budget, people and accountability. Roles you grow into.</p>
+      </div>
+    </div>
+    <div class="grid">
+
+      <div class="role" style="--accent:var(--green)">
+        <h3>Security Manager / Team Lead</h3>
+        <p class="what">Runs a security team day-to-day — priorities, people, projects and the bridge between engineers and executives.</p>
+        <div class="start"><b>Start here</b>
+          <span>Strong technical base + communication and people skills.</span>
+          <div class="certs"><span class="t">CISM</span><span class="t">CISSP</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--green)">
+        <h3>CISO (Chief Information Security Officer)</h3>
+        <p class="what">Owns the organisation’s entire security strategy, risk posture and budget, and answers to the board for it.</p>
+        <div class="start"><b>Start here</b>
+          <span>Years of breadth + business and leadership fluency.</span>
+          <div class="certs"><span class="t">CISM</span><span class="t">CISSP</span><span class="t">CCISO</span></div>
+        </div>
+      </div>
+
+      <div class="role" style="--accent:var(--green)">
+        <h3>Virtual CISO (vCISO)</h3>
+        <p class="what">Provides CISO-level strategy on a part-time/consulting basis to smaller organisations that can’t hire a full-time one.</p>
+        <div class="start"><b>Start here</b>
+          <span>Consulting skills on top of broad security leadership.</span>
+          <div class="certs"><span class="t">CISM</span><span class="t">CCISO</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== COLOR WHEEL ===================== -->
+  <div class="wheel" id="wheel">
+    <h2>The Security “Colour Wheel” of Teams</h2>
+    <p class="sub">Red, Blue and Purple are the famous three — but the full model adds the builders and the people who tie it together.</p>
+    <div class="wheel-grid">
+      <div class="team" style="background:linear-gradient(135deg,#dc2626,#991b1b)">
+        <h4><span class="swatch" style="background:#ef4444"></span>Red</h4>
+        <p>Offence. Attacks systems with authorization to expose real weaknesses.</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#2563eb,#1e40af)">
+        <h4><span class="swatch" style="background:#3b82f6"></span>Blue</h4>
+        <p>Defence. Monitors, detects, responds and hardens the environment.</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+        <h4><span class="swatch" style="background:#a78bfa"></span>Purple</h4>
+        <p>Red + Blue working together so detections improve as attacks run.</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#ca8a04,#854d0e)">
+        <h4><span class="swatch" style="background:#facc15"></span>Yellow</h4>
+        <p>The builders — developers and architects who create the systems.</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#ea580c,#9a3412)">
+        <h4><span class="swatch" style="background:#fb923c"></span>Orange</h4>
+        <p>Yellow + Red — teaching builders to think like attackers (secure coding).</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#16a34a,#166534)">
+        <h4><span class="swatch" style="background:#4ade80"></span>Green</h4>
+        <p>Yellow + Blue — feeding defensive lessons back into how things are built.</p>
+      </div>
+      <div class="team" style="background:linear-gradient(135deg,#475569,#1e293b)">
+        <h4><span class="swatch" style="background:#cbd5e1"></span>White</h4>
+        <p>Governance &amp; coordination — sets rules, scope and referees exercises.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HOW TO START ===================== -->
+  <div class="ladder" id="ladder">
+    <h2>How to Start From College</h2>
+    <p class="sub">You don’t need a job title to begin — a portfolio of hands-on work beats a list of courses.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h4>Build the base</h4>
+        <p>Networking (TCP/IP), one OS deeply (Linux), and one scripting language (Python). Everything else sits on this.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h4>Earn a first cert</h4>
+        <p>CompTIA <b>Security+</b> proves fundamentals and is widely recognised for entry roles. Network+ helps too.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h4>Practise hands-on</h4>
+        <p>TryHackMe, Hack The Box, PortSwigger Academy, and vulnerable apps like this one. Daily reps build real skill.</p>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <h4>Compete &amp; contribute</h4>
+        <p>Join CTF teams, enter bug-bounty programs, and write up what you learn publicly. This becomes your portfolio.</p>
+      </div>
+      <div class="step">
+        <div class="n">5</div>
+        <h4>Pick a direction</h4>
+        <p>Choose offence, defence, engineering or GRC and go deeper with a specialist cert (OSCP, BTL1, CySA+, CGRC).</p>
+      </div>
+      <div class="step">
+        <div class="n">6</div>
+        <h4>Get in the door</h4>
+        <p>Internships, SOC analyst, junior pentester or help-desk-to-security. Once inside, lateral moves get easy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FOUNDATIONS + FREE ===================== -->
+  <div class="two">
+    <div class="panel">
+      <h3>Foundations every role shares</h3>
+      <ul>
+        <li><b>Networking</b> — TCP/IP, DNS, HTTP, firewalls and how traffic actually moves.</li>
+        <li><b>Operating systems</b> — Linux command line and Windows internals.</li>
+        <li><b>Scripting</b> — Python first; Bash and PowerShell for automation.</li>
+        <li><b>Web &amp; the OWASP Top 10</b> — how applications work and how they break.</li>
+        <li><b>Cryptography basics</b> — what encryption, hashing and TLS do (and don’t).</li>
+        <li><b>Risk thinking</b> — likelihood × impact; why not every bug is critical.</li>
+        <li><b>Clear writing</b> — every role lives or dies on explaining findings well.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Free &amp; low-cost places to learn</h3>
+      <ul>
+        <li><b>TryHackMe</b> — guided beginner-to-advanced learning paths.</li>
+        <li><b>Hack The Box</b> — realistic machines and a defensive track too.</li>
+        <li><b>PortSwigger Web Security Academy</b> — the best free web-hacking course.</li>
+        <li><b>OverTheWire / picoCTF</b> — fundamentals and capture-the-flag practice.</li>
+        <li><b>Blue Team Labs Online / LetsDefend</b> — hands-on defence and SOC work.</li>
+        <li><b>MITRE ATT&amp;CK &amp; OWASP</b> — the reference frameworks, free to read.</li>
+        <li><b>Cisco Networking Academy / freeCodeCamp</b> — networking &amp; coding basics.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">A career map of the security function — for study and discussion. Certification names belong to their respective owners.</p>
+
+</div>
+</body>
+</html>

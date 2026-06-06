@@ -1,0 +1,14 @@
+RewriteEngine On
+
+# Pass the Authorization header through to PHP (mod_php often strips it) so
+# `Authorization: Bearer <jwt>` reaches the app — used by the JWT auth path (auth.l12).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route everything else through the front controller
+RewriteRule ^ index.php [QSA,L]
