@@ -37,7 +37,14 @@ Info.txt
 
 # Offensive tooling & wordlists — not for the public repo
 tools/
+
+# Teaching slides — not for the public repo
 CyberSecurityCareers.html
 ImpactOfCodingDecisions.html
 InputValidation.html
 OutputEncoding.html
+LeastPrivilege.html
+SecureErrorHandling.html
+SecretsManagement.html
+LanguageAgnosticBestPractices.html
+best-practices.jpg

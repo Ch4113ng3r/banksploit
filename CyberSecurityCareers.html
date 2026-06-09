@@ -59,8 +59,18 @@
   .role .start b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#475569);display:block;margin-bottom:4px}
   .role .start span{font-size:12.5px;color:var(--muted);display:block}
   .role .certs{margin-top:7px}
+  /* certification (paid exam) — blue chip */
   .role .certs .t{display:inline-block;font-size:11px;font-weight:600;color:var(--slateb);
         background:#eef2f9;border:1px solid #e0e8f3;border-radius:6px;padding:2px 8px;margin:3px 4px 0 0}
+  /* openly available learning (standards, free academies, tools, self-study) — green chip */
+  .role .certs .t.open{color:#15803d;background:#ecfdf5;border-color:#bbf7d0}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:16px 0 2px;font-size:12.5px;color:var(--muted)}
+  .legend .item{display:inline-flex;align-items:center;gap:7px}
+  .legend .chip{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px}
+  .legend .chip.cert{color:var(--slateb);background:#eef2f9;border:1px solid #e0e8f3}
+  .legend .chip.open{color:#15803d;background:#ecfdf5;border:1px solid #bbf7d0}
 
   /* color-wheel section */
   .wheel{margin-top:42px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 30px;
@@ -72,6 +82,22 @@
   .team h4{margin:0 0 5px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
   .team p{margin:0;font-size:12.4px;line-height:1.45;opacity:.96}
   .team .swatch{width:14px;height:14px;border-radius:4px;border:2px solid rgba(255,255,255,.85);flex:none}
+  /* core security teams — Red / Blue / Purple stand out */
+  .wheel-core{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+  .wheel-core .team{min-height:150px;padding:20px 20px;box-shadow:0 14px 30px rgba(2,8,23,.20)}
+  .wheel-core .team h4{font-size:21px}
+  .wheel-core .team p{font-size:13.4px;opacity:.97}
+  .wheel-core .team .swatch{width:16px;height:16px}
+  .wheel-core .team .badge{position:absolute;top:12px;right:12px;font-size:9.5px;font-weight:800;letter-spacing:.08em;
+        text-transform:uppercase;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);
+        border-radius:999px;padding:3px 9px}
+  /* supporting roles — quieter, broader than security */
+  .wheel-subhead{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+        margin:4px 0 11px;display:flex;align-items:center;gap:9px}
+  .wheel-subhead::after{content:"";flex:1;height:1px;background:var(--line)}
+  .wheel-grid.minor .team{min-height:86px;padding:12px 13px}
+  .wheel-grid.minor .team h4{font-size:13.5px}
+  .wheel-grid.minor .team p{font-size:11.4px;opacity:.92}
 
   /* how-to-start strip */
   .ladder{margin-top:42px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:18px;
@@ -128,6 +154,12 @@
     <a href="#ladder"><span class="dot" style="background:#0d9488"></span>How to Start</a>
   </div>
 
+  <!-- legend: cert vs open learning -->
+  <div class="legend">
+    <span class="item"><span class="chip cert">OSWE</span> Certification — a paid exam you sit for</span>
+    <span class="item"><span class="chip open">OWASP ASVS</span> Openly available learning — free standards, academies, tools, self-study</span>
+  </div>
+
   <!-- ===================== OFFENSIVE ===================== -->
   <section class="domain" id="offensive">
     <div class="domain-head">
@@ -144,7 +176,7 @@
         <p class="what">Simulates real attacks within an agreed scope and reports each finding with proof and a fix. One role, many engagement types — web &amp; mobile apps, networks &amp; infrastructure, wireless, and social-engineering / physical entry; most testers start broad, then specialise in one area.</p>
         <div class="start"><b>Start here</b>
           <span>Linux + networking, the OWASP Top 10, and hands-on labs. Learn methodology from the OWASP Web Security Testing Guide (WSTG) and practise on the PortSwigger Web Security Academy.</span>
-          <div class="certs"><span class="t">OWASP WSTG</span><span class="t">PortSwigger Academy</span><span class="t">eJPT</span><span class="t">PenTest+</span><span class="t">OSCP</span><span class="t">CEH</span></div>
+          <div class="certs"><span class="t open">OWASP WSTG</span><span class="t open">PortSwigger Academy</span><span class="t">eJPT</span><span class="t">PenTest+</span><span class="t">OSCP</span><span class="t">CEH</span></div>
         </div>
       </div>
 
@@ -171,7 +203,7 @@
         <p class="what">Hunts unknown (0-day) flaws in software, firmware or protocols through reverse engineering and fuzzing, then reports them responsibly.</p>
         <div class="start"><b>Start here</b>
           <span>Reverse engineering, fuzzing, deep OS/internals knowledge.</span>
-          <div class="certs"><span class="t">OSED</span><span class="t">CTF practice</span></div>
+          <div class="certs"><span class="t">OSED</span><span class="t open">CTF practice</span></div>
         </div>
       </div>
 
@@ -180,7 +212,7 @@
         <p class="what">Independently finds and reports bugs to companies through public programs for rewards — a great way to build a portfolio early.</p>
         <div class="start"><b>Start here</b>
           <span>HackerOne/Bugcrowd, recon skills, web fundamentals.</span>
-          <div class="certs"><span class="t">No cert needed</span><span class="t">Public reports</span></div>
+          <div class="certs"><span class="t open">No cert needed</span><span class="t open">Public reports</span></div>
         </div>
       </div>
 
@@ -257,7 +289,7 @@
         <p class="what">Automates repetitive response and operations with playbooks and scripts so analysts focus on real decisions.</p>
         <div class="start"><b>Start here</b>
           <span>Python, APIs, the SOAR platform in use, IR workflows.</span>
-          <div class="certs"><span class="t">Python</span><span class="t">platform certs</span></div>
+          <div class="certs"><span class="t open">Python</span><span class="t">platform certs</span></div>
         </div>
       </div>
 
@@ -280,7 +312,7 @@
         <p class="what">Bridges red and blue: runs attacks live while the defenders watch, so detections are improved in real time instead of after a report.</p>
         <div class="start"><b>Start here</b>
           <span>Both offensive TTPs and detection logic; ATT&amp;CK.</span>
-          <div class="certs"><span class="t">Red + Blue base</span><span class="t">CRTO</span><span class="t">BTL1</span></div>
+          <div class="certs"><span class="t open">Red + Blue base</span><span class="t">CRTO</span><span class="t">BTL1</span></div>
         </div>
       </div>
 
@@ -330,7 +362,7 @@
         <p class="what">Works with developers to find and fix flaws in code — threat modelling, secure code review, SAST/DAST, and developer training.</p>
         <div class="start"><b>Start here</b>
           <span>Learn to code well, the OWASP Top 10, and a secure SDLC. Test against the OWASP Web Security Testing Guide (WSTG), verify against the OWASP ASVS standard, and practise on the PortSwigger Web Security Academy.</span>
-          <div class="certs"><span class="t">OWASP ASVS</span><span class="t">OWASP WSTG</span><span class="t">PortSwigger Academy</span><span class="t">OSWE</span><span class="t">CSSLP</span></div>
+          <div class="certs"><span class="t open">OWASP ASVS</span><span class="t open">OWASP WSTG</span><span class="t open">PortSwigger Academy</span><span class="t">OSWE</span><span class="t">CSSLP</span></div>
         </div>
       </div>
 
@@ -375,7 +407,7 @@
         <p class="what">Implements and reviews the use of encryption, key management and protocols — and avoids the subtle mistakes that break them.</p>
         <div class="start"><b>Start here</b>
           <span>Strong math, applied crypto, never “roll your own.”</span>
-          <div class="certs"><span class="t">CS degree path</span><span class="t">Cryptopals</span></div>
+          <div class="certs"><span class="t open">CS degree path</span><span class="t open">Cryptopals</span></div>
         </div>
       </div>
 
@@ -384,7 +416,7 @@
         <p class="what">Secures a company’s own products — hardware, firmware, IoT — across their design and lifecycle.</p>
         <div class="start"><b>Start here</b>
           <span>C/embedded, hardware basics, threat modelling.</span>
-          <div class="certs"><span class="t">CSSLP</span><span class="t">hardware CTFs</span></div>
+          <div class="certs"><span class="t">CSSLP</span><span class="t open">hardware CTFs</span></div>
         </div>
       </div>
 
@@ -516,7 +548,7 @@
         <p class="what">Recovers the design and inner workings of compiled software without its source code — a cross-cutting skill behind malware analysis, finding 0-days, exploit development and software protection review.</p>
         <div class="start"><b>Start here</b>
           <span>Assembly (x86/x64), C, debuggers, and patience with binaries.</span>
-          <div class="certs"><span class="t">Ghidra / IDA / x64dbg</span><span class="t">GREM</span><span class="t">OSED</span><span class="t">crackmes.one</span></div>
+          <div class="certs"><span class="t open">Ghidra / IDA / x64dbg</span><span class="t">GREM</span><span class="t">OSED</span><span class="t open">crackmes.one</span></div>
         </div>
       </div>
 
@@ -534,7 +566,7 @@
         <p class="what">Tests connected devices and the hardware itself — firmware extraction, debug ports, and physical attacks.</p>
         <div class="start"><b>Start here</b>
           <span>Electronics basics, firmware analysis, soldering, UART/JTAG.</span>
-          <div class="certs"><span class="t">hardware CTFs</span><span class="t">SANS SEC556</span></div>
+          <div class="certs"><span class="t open">hardware CTFs</span><span class="t">SANS SEC556</span></div>
         </div>
       </div>
 
@@ -543,7 +575,7 @@
         <p class="what">Secures vehicles and transport systems — CAN bus, telematics and the embedded controllers behind them.</p>
         <div class="start"><b>Start here</b>
           <span>Embedded systems, CAN bus, relevant safety standards.</span>
-          <div class="certs"><span class="t">specialised training</span></div>
+          <div class="certs"><span class="t open">specialised training</span></div>
         </div>
       </div>
 
@@ -552,7 +584,7 @@
         <p class="what">Defends and attacks machine-learning systems — prompt injection, model poisoning, data leakage and adversarial inputs.</p>
         <div class="start"><b>Start here</b>
           <span>ML fundamentals, OWASP Top 10 for LLMs, MITRE ATLAS.</span>
-          <div class="certs"><span class="t">AI security courses</span></div>
+          <div class="certs"><span class="t open">AI security courses</span></div>
         </div>
       </div>
 
@@ -621,35 +653,44 @@
   <!-- ===================== COLOR WHEEL ===================== -->
   <div class="wheel" id="wheel">
     <h2>The Security “Colour Wheel” of Teams</h2>
-    <p class="sub">Red, Blue and Purple are the famous three — but the full model adds the builders and the people who tie it together.</p>
-    <div class="wheel-grid">
+    <p class="sub">Red, Blue and Purple are the dedicated security teams. The other colours are wider roles that contribute to security without being security jobs on their own.</p>
+
+    <div class="wheel-subhead">Core security teams</div>
+    <div class="wheel-core">
       <div class="team" style="background:linear-gradient(135deg,#dc2626,#991b1b)">
+        <span class="badge">Security role</span>
         <h4><span class="swatch" style="background:#ef4444"></span>Red</h4>
-        <p>Offence. Attacks systems with authorization to expose real weaknesses.</p>
+        <p>Offence. Attacks systems with authorization to expose real weaknesses before a real attacker does.</p>
       </div>
       <div class="team" style="background:linear-gradient(135deg,#2563eb,#1e40af)">
+        <span class="badge">Security role</span>
         <h4><span class="swatch" style="background:#3b82f6"></span>Blue</h4>
-        <p>Defence. Monitors, detects, responds and hardens the environment.</p>
+        <p>Defence. Monitors, detects, responds to and hardens the environment day to day.</p>
       </div>
       <div class="team" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+        <span class="badge">Security role</span>
         <h4><span class="swatch" style="background:#a78bfa"></span>Purple</h4>
-        <p>Red + Blue working together so detections improve as attacks run.</p>
+        <p>Red and Blue working together, so detections improve in real time as attacks run.</p>
       </div>
+    </div>
+
+    <div class="wheel-subhead">Supporting colours — wider roles, not security jobs on their own</div>
+    <div class="wheel-grid minor">
       <div class="team" style="background:linear-gradient(135deg,#ca8a04,#854d0e)">
         <h4><span class="swatch" style="background:#facc15"></span>Yellow</h4>
-        <p>The builders — developers and architects who create the systems.</p>
+        <p>The builders: developers and architects who create the systems.</p>
       </div>
       <div class="team" style="background:linear-gradient(135deg,#ea580c,#9a3412)">
         <h4><span class="swatch" style="background:#fb923c"></span>Orange</h4>
-        <p>Yellow + Red — teaching builders to think like attackers (secure coding).</p>
+        <p>Yellow plus Red: teaching builders to think like attackers (secure coding).</p>
       </div>
       <div class="team" style="background:linear-gradient(135deg,#16a34a,#166534)">
         <h4><span class="swatch" style="background:#4ade80"></span>Green</h4>
-        <p>Yellow + Blue — feeding defensive lessons back into how things are built.</p>
+        <p>Yellow plus Blue: feeding defensive lessons back into how things are built.</p>
       </div>
       <div class="team" style="background:linear-gradient(135deg,#475569,#1e293b)">
         <h4><span class="swatch" style="background:#cbd5e1"></span>White</h4>
-        <p>Governance &amp; coordination — sets rules, scope and referees exercises.</p>
+        <p>Governance and coordination: sets rules, scope and referees exercises.</p>
       </div>
     </div>
   </div>
@@ -666,26 +707,21 @@
       </div>
       <div class="step">
         <div class="n">2</div>
-        <h4>Earn a first cert</h4>
-        <p>CompTIA <b>Security+</b> proves fundamentals and is widely recognised for entry roles. Network+ helps too.</p>
-      </div>
-      <div class="step">
-        <div class="n">3</div>
         <h4>Practise hands-on</h4>
         <p>TryHackMe, Hack The Box, PortSwigger Academy, and vulnerable apps like this one. Daily reps build real skill.</p>
       </div>
       <div class="step">
-        <div class="n">4</div>
+        <div class="n">3</div>
         <h4>Compete &amp; contribute</h4>
         <p>Join CTF teams, enter bug-bounty programs, and write up what you learn publicly. This becomes your portfolio.</p>
       </div>
       <div class="step">
-        <div class="n">5</div>
+        <div class="n">4</div>
         <h4>Pick a direction</h4>
-        <p>Choose offence, defence, engineering or GRC and go deeper with a specialist cert (OSCP, BTL1, CySA+, CGRC).</p>
+        <p>Choose offence, defence, engineering or GRC and go deeper. A specialist cert (OSCP, BTL1, CySA+, CGRC) can help here, but it is optional.</p>
       </div>
       <div class="step">
-        <div class="n">6</div>
+        <div class="n">5</div>
         <h4>Get in the door</h4>
         <p>Internships, SOC analyst, junior pentester or help-desk-to-security. Once inside, lateral moves get easy.</p>
       </div>
