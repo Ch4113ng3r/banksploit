@@ -32,9 +32,8 @@ EthicalHackingLifecycle.html
 Flow.txt
 Info.txt
 
-# Claude Code local machine state (keep shared .claude/settings.json)
-.claude/settings.local.json
-.claude/*.lock
+# Editor / tooling local state
+.claude/
 
 # Offensive tooling & wordlists — not for the public repo
 tools/

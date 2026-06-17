@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(echo \"webshell present: $\\(docker exec banksploit-app sh -c 'test -f /var/www/html/uploads/shell.php && echo YES || echo no'\\)\")"
-    ]
-  }
-}
